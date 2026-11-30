@@ -8,6 +8,9 @@ import { type ReactNode, useRef } from 'react';
 import { cn } from './lib/cn';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+// 휴대폰에서 주소창이 접히고 펴질 때마다 높이가 수십 px 바뀐다. 그때마다 다시 계산하면 고정 구간 길이(화면 높이의 배수)가
+// 바뀌어 같은 스크롤 위치에서 내용이 수백 px 튄다. 폭이 바뀌는 진짜 크기 변경만 다시 계산한다.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export type ScrollImageSequenceProps = {
   /** 프레임 이미지 URL. 순서가 곧 재생 순서다. */
@@ -262,9 +265,9 @@ export function ScrollImageSequence({
         setProgress(restingProgress, false);
       });
 
+      // 캔버스 크기만 다시 맞춘다. 고정 구간은 ScrollTrigger가 크기 변경 때 스스로 다시 계산한다(위 `ignoreMobileResize`).
       const onResize = () => {
         paint();
-        ScrollTrigger.refresh();
       };
       window.addEventListener('resize', onResize);
 

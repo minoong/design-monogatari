@@ -34,7 +34,7 @@ const PAINT_OPTIONS: readonly ColorSwatchOption[] = [
   {
     value: ORIGINAL_PAINT,
     label: '원본 색',
-    color: 'color-mix(in srgb, var(--color-foreground) 50%, transparent)',
+    color: 'color-mix(in srgb, var(--foreground) 50%, transparent)',
   },
   ...PAINT_SWATCHES.map((swatch) => ({
     value: swatch.id,
