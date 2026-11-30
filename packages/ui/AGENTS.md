@@ -26,7 +26,7 @@ This package is a design system, not FSD. Pick a pattern by API surface, then co
 | Grouped surface                             | Compound: `Card` + `CardHeader` + `CardTitle` + `CardDescription` | `packages/ui/src/card.tsx`                               | Demo link cards with required `href` / UTM              |
 | Render as another element (`<a>`, `<Link>`) | `asChild` + Radix `Slot`                                          | `Button asChild`, Dialog trigger/close                   | `as="a"` unions; `children` as function                 |
 | Form primitive                              | Wrap native or Radix, forward ref                                 | `packages/ui/src/input.tsx`, `packages/ui/src/label.tsx` | Reimplement labelling without Radix `Label`             |
-| Scroll-linked frame sequence                | Pin + canvas + ScrollTrigger                                      | `packages/ui/src/scroll-image-sequence.tsx`              | Motion on the canvas; setState every frame              |
+| Scroll-linked frame sequence                | Sticky + canvas + ScrollTrigger progress                          | `packages/ui/src/scroll-image-sequence.tsx`              | Motion on the canvas; setState every frame              |
 
 **Compound (Dialog):** `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose` — consumers compose JSX; parts share open state via context. **`DialogTitle` is required** inside `DialogContent`. `DialogContent` already renders overlay — do not add `DialogOverlay` as a sibling.
 
