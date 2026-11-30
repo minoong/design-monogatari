@@ -263,7 +263,7 @@ export function ListItem({
       className={cn(
         'flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3',
         // 호버와 선택이 같은 면이라 선택은 왼쪽 안쪽 막대와 체크가 따로 알린다(라이트에서 `muted`와 `secondary-hover`가 같은 색).
-        'not-aria-disabled:hover:bg-secondary-hover aria-selected:bg-secondary-hover aria-selected:shadow-[inset_2px_0_0_0_var(--color-foreground)]',
+        'not-aria-disabled:hover:bg-secondary-hover aria-selected:bg-secondary-hover aria-selected:shadow-[inset_2px_0_0_0_var(--foreground)]',
         'aria-disabled:text-muted-foreground aria-disabled:cursor-not-allowed forced-colors:aria-disabled:text-[GrayText]',
         // 안쪽으로 그려서 `overflow-hidden`인 목록 가장자리에서 잘리지 않는다.
         'focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2',

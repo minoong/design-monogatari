@@ -150,13 +150,13 @@ export const OptionRow = forwardRef<HTMLInputElement, OptionRowProps>(function O
         aria-hidden
         data-phase={phase}
         // 선택되면 튀어 오르고(in), 해제되면 바로 줄어들며 사라진다(out). 처음 그려질 때는 움직이지 않는다.
-        className="border-border bg-background peer-checked:border-primary peer-checked:bg-primary motion-safe:data-[phase=in]:animate-select-pop relative mt-0.5 size-5 shrink-0 rounded-full border peer-checked:shadow-[inset_0_0_0_4px_var(--color-background)]"
+        className="border-border bg-background peer-checked:border-primary peer-checked:bg-primary motion-safe:data-[phase=in]:animate-select-pop relative mt-0.5 size-5 shrink-0 rounded-full border peer-checked:shadow-[inset_0_0_0_4px_var(--background)]"
       >
         {/* 해제될 때만 보이는 "선택된 모습". 커지지 않고 바로 줄어들며 사라진다(select-out). */}
         <span
           aria-hidden
           data-phase={phase}
-          className="border-primary bg-primary motion-safe:data-[phase=out]:animate-select-out pointer-events-none absolute -inset-px rounded-full border opacity-0 shadow-[inset_0_0_0_4px_var(--color-background)]"
+          className="border-primary bg-primary motion-safe:data-[phase=out]:animate-select-out pointer-events-none absolute -inset-px rounded-full border opacity-0 shadow-[inset_0_0_0_4px_var(--background)]"
         />
       </span>
       {media ? <span className="shrink-0">{media}</span> : null}

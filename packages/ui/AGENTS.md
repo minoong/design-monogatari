@@ -26,7 +26,7 @@ This package is a design system, not FSD. Pick a pattern by API surface, then co
 | Grouped surface                             | Compound: `Card` + `CardHeader` + `CardTitle` + `CardDescription` | `packages/ui/src/card.tsx`                               | Demo link cards with required `href` / UTM              |
 | Render as another element (`<a>`, `<Link>`) | `asChild` + Radix `Slot`                                          | `Button asChild`, Dialog trigger/close                   | `as="a"` unions; `children` as function                 |
 | Form primitive                              | Wrap native or Radix, forward ref                                 | `packages/ui/src/input.tsx`, `packages/ui/src/label.tsx` | Reimplement labelling without Radix `Label`             |
-| Scroll-linked frame sequence                | Pin + canvas + ScrollTrigger                                      | `packages/ui/src/scroll-image-sequence.tsx`              | Motion on the canvas; setState every frame              |
+| Scroll-linked frame sequence                | Sticky + canvas + ScrollTrigger progress                          | `packages/ui/src/scroll-image-sequence.tsx`              | Motion on the canvas; setState every frame              |
 
 **Compound (Dialog):** `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose` — consumers compose JSX; parts share open state via context. **`DialogTitle` is required** inside `DialogContent`. `DialogContent` already renders overlay — do not add `DialogOverlay` as a sibling.
 
@@ -34,7 +34,7 @@ This package is a design system, not FSD. Pick a pattern by API surface, then co
 
 **Compound (Card):** `Card`, `CardHeader`, `CardTitle`, `CardDescription` — hairline surface, no shadow.
 
-**Scroll (GSAP):** `ScrollImageSequence` pins a viewport panel and maps scrub progress to `frames` on a canvas. Do not combine Motion with that canvas. Assets are passed in; this package does not ship image sequences.
+**Scroll (GSAP):** `ScrollImageSequence` holds a viewport panel with CSS `sticky` (not GSAP `pin`, which jumped a frame late) and maps ScrollTrigger progress to `frames` on a canvas. Do not combine Motion with that canvas. Assets are passed in; this package does not ship image sequences.
 
 **Polymorphism:** `asChild` only. No render-prop public API (`children(props) => …`), no HOCs. `cloneElement` for icon hover inside Button is internal — do not expose it.
 
@@ -78,6 +78,6 @@ Theme: the toolbar in `.storybook/preview.tsx` (`globalTypes.theme` + `ThemeDeco
 - Button: native `<button>` + Radix `Slot`. `radius` `md` | `lg` (default) | `pill`. No hover scale. Press: Motion `whileTap` (0.96, IconButton 0.9). Primary uses black dimmer; secondary/clear use a light foreground wash. lucide-animated icons may animate on button hover. Icon-only: `IconButton` with required `aria-label`, default `radius="md"`.
 - Dialog: overlay/content enter via Motion (`DURATION.base` + `EASE.outExpo` in, `DURATION.fast` out; no motion under reduced motion)
 - Tokens: `@repo/ui/motion` (`DURATION`, `EASE`, `SPRING`, `STAGGER`); selection pop via CSS `motion-safe:...animate-select-pop`; entrance via `Reveal`. Rules: `.claude/rules/animation.md`
-- Scroll frames: `ScrollImageSequence` — GSAP pin/scrub, canvas `drawImage`
+- Scroll frames: `ScrollImageSequence` — CSS sticky + ScrollTrigger progress, canvas `drawImage`
 - Do not combine `transition-*` Tailwind with Motion on the same element
 - Respect `useReducedMotion()`
