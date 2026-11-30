@@ -1,6 +1,5 @@
 'use client';
 
-import { Badge } from '@repo/ui/badge';
 import { Stepper, StepperItem } from '@repo/ui/stepper';
 import type { Dispatch, ReactNode } from 'react';
 
@@ -31,13 +30,6 @@ export function EstimateHeader({
     <header className="border-border bg-background split:h-16 split:flex-nowrap sticky top-0 z-30 flex shrink-0 flex-wrap items-center gap-x-4 border-b px-4 lg:px-6 print:hidden">
       <div className="split:h-auto split:flex-none flex h-14 min-w-0 flex-1 items-center gap-3">
         <h1 className="text-body shrink-0 font-semibold tracking-tight">X5 견적</h1>
-        <Badge
-          className="hidden xl:inline-flex"
-          variant="secondary"
-          title="비공식 포트폴리오입니다. BMW와 무관하며 가격과 사양은 모두 가상의 값입니다."
-        >
-          비공식 · 가상 데이터
-        </Badge>
       </div>
 
       <div className="split:order-0 split:mx-0 split:w-auto split:flex-1 order-3 -mx-4 w-[calc(100%+2rem)] min-w-0">
