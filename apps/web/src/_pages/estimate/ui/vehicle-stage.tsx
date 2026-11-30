@@ -27,6 +27,8 @@ import {
 import dynamic from 'next/dynamic';
 import { Component, type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { ShapeWaves } from '@/shared/ui/shape-waves';
+
 import { caliperSwatchOf } from '../model/caliper-map';
 import { CATALOG } from '../model/catalog';
 import { interiorSwatchOf } from '../model/interior-map';
@@ -276,6 +278,8 @@ export function VehicleStage({
         <p className="sr-only" role="status">
           {showFallback || !stageNotice.visible ? '' : stageNotice.message}
         </p>
+        {/* 차 뒤의 도형 물결. 3D 캔버스는 바탕이 투명하고 뒤에 오므로 그 위에 그려진다. 안쪽 시점은 창밖으로 무늬가 비쳐 보여서 뺀다. */}
+        {!showFallback && !inside ? <ShapeWaves className="absolute inset-0" /> : null}
         {showFallback ? (
           fallback
         ) : (
