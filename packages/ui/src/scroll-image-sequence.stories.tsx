@@ -53,7 +53,7 @@ function DummySequence() {
 }
 
 const meta = {
-  title: '컴포넌트/스크롤시퀀스',
+  title: '컴포넌트/모션/스크롤시퀀스',
   component: ScrollImageSequence,
   parameters: {
     layout: 'fullscreen',

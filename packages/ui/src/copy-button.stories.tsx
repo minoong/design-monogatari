@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CopyButton } from './copy-button';
 
 const meta = {
-  title: '컴포넌트/복사 버튼',
+  title: '컴포넌트/액션/복사 버튼',
   component: CopyButton,
   tags: ['autodocs'],
   parameters: {

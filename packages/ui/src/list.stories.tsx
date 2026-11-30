@@ -7,7 +7,7 @@ import { StoryReplay } from './story-replay';
 import { noControls } from './storybook/arg-types';
 
 const meta = {
-  title: '컴포넌트/목록',
+  title: '컴포넌트/표시/목록',
   component: List,
   tags: ['autodocs'],
   parameters: {

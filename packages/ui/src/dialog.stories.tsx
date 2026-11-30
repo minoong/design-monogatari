@@ -13,7 +13,7 @@ import {
 } from './dialog';
 
 const meta = {
-  title: '컴포넌트/다이얼로그',
+  title: '컴포넌트/오버레이/다이얼로그',
   component: Dialog,
   tags: ['autodocs'],
   parameters: {

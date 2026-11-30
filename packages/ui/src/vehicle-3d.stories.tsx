@@ -6,7 +6,7 @@ import { ThreeGltfDemo } from './storybook/vehicle-3d/three-gltf';
 
 /** 차량 3D 데모 2개: 앱이 쓰는 웹용 모델과, 비교용 원본 모델. 둘 다 드래그로 돌리고 스크롤로 확대한다. */
 const meta = {
-  title: '컴포넌트/차량 3D',
+  title: '데모/차량 3D',
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',

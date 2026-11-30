@@ -4,7 +4,7 @@ import { Input } from './input';
 import { Label } from './label';
 
 const meta = {
-  title: '컴포넌트/입력',
+  title: '컴포넌트/입력/입력',
   component: Input,
   tags: ['autodocs'],
   parameters: {

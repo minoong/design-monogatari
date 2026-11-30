@@ -129,7 +129,7 @@ function WidthComparePlayground({ className }: { className?: string }) {
 }
 
 const meta = {
-  title: '컴포넌트/금액',
+  title: '컴포넌트/표시/금액',
   component: AnimatedAmount,
   tags: ['autodocs'],
   parameters: {

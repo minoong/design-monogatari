@@ -6,7 +6,7 @@ import { HeartIcon } from './icons/heart';
 import { PlusIcon } from './icons/plus';
 
 const meta = {
-  title: '컴포넌트/아이콘버튼',
+  title: '컴포넌트/액션/아이콘버튼',
   component: IconButton,
   tags: ['autodocs'],
   parameters: {

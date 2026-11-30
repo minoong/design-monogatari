@@ -5,7 +5,7 @@ import { Segmented, type SegmentedIndicator, SegmentedItem } from './segmented';
 import { noControls } from './storybook/arg-types';
 
 const meta = {
-  title: '컴포넌트/세그먼트',
+  title: '컴포넌트/입력/세그먼트',
   component: Segmented,
   tags: ['autodocs'],
   parameters: {

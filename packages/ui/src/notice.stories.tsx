@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Notice, NoticeDescription, NoticeTitle } from './notice';
 
 const meta = {
-  title: '컴포넌트/안내',
+  title: '컴포넌트/피드백/안내',
   component: Notice,
   tags: ['autodocs'],
   parameters: {

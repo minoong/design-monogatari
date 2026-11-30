@@ -5,7 +5,7 @@ import { OptionGroup, OptionRow } from './option-row';
 import { noControls, textControls } from './storybook/arg-types';
 
 const meta = {
-  title: '컴포넌트/옵션 행',
+  title: '컴포넌트/견적 선택/옵션 행',
   component: OptionRow,
   tags: ['autodocs'],
   parameters: {

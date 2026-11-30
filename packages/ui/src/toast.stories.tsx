@@ -35,7 +35,7 @@ function withProvider(items: readonly { label: string; options: ToastOptions }[]
 }
 
 const meta = {
-  title: '컴포넌트/알림 토스트',
+  title: '컴포넌트/피드백/알림 토스트',
   component: ToastProvider,
   tags: ['autodocs'],
   parameters: {

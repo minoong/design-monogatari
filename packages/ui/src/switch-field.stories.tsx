@@ -5,7 +5,7 @@ import { noControls } from './storybook/arg-types';
 import { SwitchField } from './switch-field';
 
 const meta = {
-  title: '컴포넌트/스위치 필드',
+  title: '컴포넌트/입력/스위치 필드',
   component: SwitchField,
   tags: ['autodocs'],
   parameters: {

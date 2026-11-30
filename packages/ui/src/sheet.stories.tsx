@@ -76,7 +76,7 @@ function QuoteSheet({
 }
 
 const meta = {
-  title: '컴포넌트/시트',
+  title: '컴포넌트/오버레이/시트',
   component: Sheet,
   tags: ['autodocs'],
   parameters: {

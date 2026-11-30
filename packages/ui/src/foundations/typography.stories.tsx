@@ -96,4 +96,5 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const 스케일: Story = {};
+// 이야기가 하나뿐이라 이름을 제목과 같게 두어 사이드바에서 한 줄로 보이게 한다(주소의 id는 내보낸 이름 그대로).
+export const 스케일: Story = { name: '타이포그래피' };

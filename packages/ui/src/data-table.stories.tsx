@@ -20,7 +20,7 @@ const COLUMNS: readonly DataTableColumn<Fee>[] = [
 ];
 
 const meta = {
-  title: '컴포넌트/데이터 표',
+  title: '컴포넌트/표시/데이터 표',
   component: DataTable<Fee>,
   tags: ['autodocs'],
   parameters: {

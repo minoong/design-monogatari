@@ -4,7 +4,7 @@ import { ChangeDiff } from './change-diff';
 import { noControls, textControls } from './storybook/arg-types';
 
 const meta = {
-  title: '컴포넌트/변경 비교',
+  title: '컴포넌트/표시/변경 비교',
   component: ChangeDiff,
   tags: ['autodocs'],
   parameters: {
