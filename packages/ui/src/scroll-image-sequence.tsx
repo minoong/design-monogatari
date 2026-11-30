@@ -3,7 +3,7 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { type ReactNode, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useRef } from 'react';
 
 import { cn } from './lib/cn';
 
@@ -26,7 +26,7 @@ export type ScrollImageSequenceProps = {
    * `play`: 고정하지 않고, 처음 화면에 들어올 때 `playSeconds` 동안 한 번 재생한다(히어로용).
    */
   mode?: 'scroll' | 'play';
-  /** 고정 구간의 길이(화면 높이의 배수). `scroll`에서만 쓴다. */
+  /** 고정 구간의 길이(화면 높이의 배수, `svh`). `scroll`에서만 쓴다. 고정은 CSS `sticky`라 이만큼 루트가 길어진다. */
   pinDistance?: number;
   /** 위에 붙은 요소(머리말 등)의 높이(px). 패널이 그 아래에 고정되고 높이도 그만큼 줄어든다. */
   pinOffset?: number;
@@ -240,11 +240,14 @@ export function ScrollImageSequence({
           };
         }
 
+        // 고정은 CSS `position: sticky`가 맡고(아래 마크업), 여기서는 진행도만 읽는다. GSAP의 `pin`은 스크롤 이벤트에서
+        // 요소를 `fixed`로 바꾸므로, 실제 휠·트랙패드 스크롤에서는 한 프레임 늦게 걸리고 풀리며 장면 경계마다 튀었다. sticky는
+        // 브라우저가 스크롤과 같은 프레임에 처리한다(Apple·Polestar 제품 페이지도 sticky다).
+        const panel = root.firstElementChild as HTMLElement | null;
         const trigger = ScrollTrigger.create({
           trigger: root,
-          pin: true,
           start: `top top+=${pinOffset}`,
-          end: () => `+=${window.innerHeight * pinDistance}`,
+          end: () => `+=${Math.max(1, root.offsetHeight - (panel?.offsetHeight ?? 0))}`,
           scrub: 0.4,
           invalidateOnRefresh: true,
           onUpdate: (self) => setProgress(self.progress),
@@ -302,11 +305,28 @@ export function ScrollImageSequence({
     return null;
   }
 
+  const scroll = mode === 'scroll';
   return (
-    <div ref={rootRef} className={cn('bg-background relative', className)}>
+    <div
+      ref={rootRef}
+      className={cn(
+        'bg-background relative',
+        // 스크롤 길이: 패널 높이 + 고정 구간. 감소 모션에서는 패널 하나만큼이라 sticky가 걸리지 않는다.
+        scroll && 'motion-safe:h-[calc(100svh-var(--pin-offset)+var(--pin-distance)*100svh)]',
+        className,
+      )}
+      style={
+        scroll
+          ? ({ '--pin-offset': `${pinOffset}px`, '--pin-distance': pinDistance } as CSSProperties)
+          : undefined
+      }
+    >
       <div
-        className="relative w-full overflow-hidden"
-        style={{ height: mode === 'play' ? '100svh' : `calc(100svh - ${pinOffset}px)` }}
+        className={cn(
+          'relative w-full overflow-hidden',
+          scroll && 'motion-safe:sticky motion-safe:top-(--pin-offset)',
+        )}
+        style={{ height: scroll ? `calc(100svh - ${pinOffset}px)` : '100svh' }}
       >
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full" />
         {alt ? <p className="sr-only">{alt}</p> : null}
