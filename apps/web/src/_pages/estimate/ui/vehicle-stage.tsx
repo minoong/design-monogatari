@@ -293,6 +293,8 @@ export function VehicleStage({
               inspectRef={inspectRef}
               onReady={() => {
                 setReady(true);
+                // 처음 등장 연출: 멀리 비스듬한 자리에서 지금 시점까지 다가온다(감소 모션·실내 시점이면 그대로).
+                inspectRef.current?.approach();
               }}
               onUnavailable={() => {
                 setUnavailable(true);

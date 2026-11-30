@@ -6,6 +6,8 @@ import { cn } from '@repo/ui/cn';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
+import { BrandLogo } from '@/shared/ui/brand-logo';
+
 /** 내비 바로 아래(위에서 이 높이)에 놓인 구역의 테마를 읽는다. 밝은 구역은 `data-nav-theme="light"`를 단다. */
 const PROBE_Y = 60;
 
@@ -50,7 +52,7 @@ export function IntroNav({ total, startHref }: { total: number; startHref: strin
       )}
     >
       <div className="mx-auto flex h-full max-w-6xl items-center gap-4">
-        <p className="m-0 text-xl font-semibold tracking-tight">X5</p>
+        <BrandLogo label="X5" className="text-xl" />
         <div className="ml-auto flex items-center gap-4">
           {/* 지금 사양의 총액. 숫자는 화면용이고, 읽어 주는 상태 영역은 `IntroApp`에 있다. */}
           <span aria-hidden className="flex items-baseline gap-2">

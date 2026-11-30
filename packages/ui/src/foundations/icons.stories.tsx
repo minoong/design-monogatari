@@ -8,6 +8,7 @@ import { ArrowDownIcon } from '../icons/arrow-down';
 import { ArrowLeftIcon } from '../icons/arrow-left';
 import { ArrowRightIcon } from '../icons/arrow-right';
 import { ArrowUpIcon } from '../icons/arrow-up';
+import { CarSideIcon } from '../icons/car-side';
 import { CheckIcon } from '../icons/check';
 import { ChevronDownIcon } from '../icons/chevron-down';
 import { DownloadIcon } from '../icons/download';
@@ -50,6 +51,7 @@ const ICONS: readonly {
   { name: 'triangle-alert', use: '경고, 선택할 수 없음', Icon: TriangleAlertIcon },
   { name: 'plus', use: '추가', Icon: PlusIcon },
   { name: 'heart', use: '관심', Icon: HeartIcon },
+  { name: 'car-side', use: '로고 마크(처음 한 번 그리기: drawOnMount)', Icon: CarSideIcon },
 ];
 
 function GalleryItem({ name, use, Icon, playAll }: (typeof ICONS)[number] & { playAll: number }) {

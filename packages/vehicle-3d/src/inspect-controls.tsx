@@ -38,6 +38,12 @@ export type InspectHandle = {
    * 모델을 아직 불러오지 못했으면 차 없는 빈 그림이 나오므로 `onReady` 뒤에 부른다.
    */
   capture: (options?: CaptureOptions) => Promise<Blob | null>;
+  /**
+   * 처음 등장 연출. 지금 시점보다 멀고(`APPROACH.distance`배) 옆으로 돌아간(`APPROACH.azimuth`) 자리로 카메라를 옮긴 뒤
+   * 지금 시점까지 천천히 다가온다. `onReady`에서 부르면 차가 처음 보이는 프레임부터 먼 자리에 있다. 감소 모션이거나 실내 시점이면
+   * 아무 일도 하지 않는다(실내로 다가오면 차체를 뚫고 들어간다).
+   */
+  approach: () => void;
 };
 
 export type CaptureOptions = {
@@ -74,6 +80,8 @@ const ROTATE_STEP = 0.35;
 
 /** 시점이 바뀔 때 카메라가 움직이는 시간(초). 감소 모션이면 바로 옮긴다. */
 const MOVE_SECONDS = 1.1;
+/** 처음 등장 연출: 시작 자리(시점 대비 거리 배수, 옆으로 돈 각도·위로 든 각도 라디안)와 시간(초) */
+const APPROACH = { distance: 1.9, azimuth: 0.55, polar: -0.12, seconds: 1.6 };
 /** 실내에서는 눈앞 이 거리의 한 점을 조준점으로 삼아 그 둘레를 돈다. 제자리에서 둘러보는 느낌이 된다. */
 const INSIDE_ORBIT_RADIUS = 0.1;
 /** 기본 실내 조명(검정 실내). 지붕이 햇빛과 그림자를 가려서 실내가 검게 보이므로 안쪽에서 보태 준다. */
@@ -277,6 +285,11 @@ function renderStill(
   return out;
 }
 
+/** 빠르게 출발해 길게 미끄러지며 멈춘다(quart out). 처음 등장 연출에 쓴다. */
+function easeOutQuart(t: number) {
+  return 1 - Math.pow(1 - t, 4);
+}
+
 function easeInOut(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
@@ -349,7 +362,13 @@ export function InspectControls({
   const viewRef = useRef(view);
   const appliedViewRef = useRef<CameraViewId | null>(null);
   const goToRef = useRef<((next: CameraViewId, animate: boolean) => void) | null>(null);
-  const tweenRef = useRef<{ from: Pose; to: Pose; elapsed: number; duration: number } | null>(null);
+  const tweenRef = useRef<{
+    from: Pose;
+    to: Pose;
+    elapsed: number;
+    duration: number;
+    ease: (t: number) => number;
+  } | null>(null);
   // 화면 비율을 반영하기 전의 세로 시야각
   const baseFovRef = useRef<number>(CAMERA_VIEWS[view].fov);
   const aspectRef = useRef(1);
@@ -420,6 +439,7 @@ export function InspectControls({
         to: poseOf(next),
         elapsed: 0,
         duration: MOVE_SECONDS,
+        ease: easeInOut,
       };
       appliedViewRef.current = next;
       invalidate();
@@ -483,6 +503,33 @@ export function InspectControls({
           const still = renderStill(gl, scene, camera, cabinLightRef.current, options);
           still.toBlob(resolve, options.type ?? 'image/png', options.quality);
         }),
+      approach: () => {
+        const current = viewRef.current;
+        if (prefersReducedMotion() || isInsideView(current)) return;
+        const to = poseOf(current);
+        const offset = to.position.clone().sub(to.target);
+        const spherical = new Spherical().setFromVector3(offset);
+        spherical.radius *= APPROACH.distance;
+        spherical.theta += APPROACH.azimuth;
+        spherical.phi = Math.min(
+          Math.PI / 2 - 0.02,
+          Math.max(0.05, spherical.phi + APPROACH.polar),
+        );
+        const from: Pose = {
+          position: to.target.clone().add(offset.setFromSpherical(spherical)),
+          target: to.target.clone(),
+          fov: to.fov,
+        };
+        openLimits(controls);
+        camera.position.copy(from.position);
+        controls.target.copy(from.target);
+        baseFovRef.current = from.fov;
+        applyFovRef.current();
+        controls.update();
+        tweenRef.current = { from, to, elapsed: 0, duration: APPROACH.seconds, ease: easeOutQuart };
+        appliedViewRef.current = current;
+        invalidate();
+      },
       rotateBy,
       reset: () => {
         goToRef.current?.(viewRef.current, true);
@@ -524,7 +571,7 @@ export function InspectControls({
     if (tween) {
       tween.elapsed += dt;
       const progress = Math.min(1, tween.elapsed / tween.duration);
-      const eased = easeInOut(progress);
+      const eased = tween.ease(progress);
       camera.position.lerpVectors(tween.from.position, tween.to.position, eased);
       controls.target.lerpVectors(tween.from.target, tween.to.target, eased);
       baseFovRef.current = tween.from.fov + (tween.to.fov - tween.from.fov) * eased;
