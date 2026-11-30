@@ -1,11 +1,16 @@
+'use client';
+
 import { cn } from '@repo/ui/cn';
+import { CarSideIcon } from '@repo/ui/icons/car-side';
 import Link from 'next/link';
+import { type FocusEvent, useState } from 'react';
 
 /**
- * 앱 로고 마크. 멀어질수록 좁아지는 도로(양쪽 가장자리와 가운데 점선)를 Action Blue 사각형에 그린다.
- * 선은 `currentColor`라 색은 토큰(`bg-primary` / `text-primary-foreground`)만 쓴다.
+ * 앱 로고 마크. 차 옆모습을 한 줄로 그린 `CarSideIcon`을 Action Blue 사각형에 얹는다.
+ * 처음 나타날 때 한 번 선이 그려지고(`drawOnMount`), 부모가 넘긴 `active`가 켜질 때 다시 그려진다.
+ * 색은 토큰(`bg-primary` / `text-primary-foreground`)만 쓴다.
  */
-export function BrandMark({ className }: { className?: string }) {
+export function BrandMark({ active, className }: { active?: boolean; className?: string }) {
   return (
     <span
       aria-hidden
@@ -14,25 +19,21 @@ export function BrandMark({ className }: { className?: string }) {
         className,
       )}
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth={2}
-        className="size-5"
-      >
-        <path d="M6.5 20 10.5 4.5M17.5 20 13.5 4.5" />
-        <path d="M12 19.5v-3M12 12.75v-2M12 7.5v-1" strokeWidth={1.75} />
-      </svg>
+      <CarSideIcon drawOnMount isHovered={active} size={24} />
     </span>
   );
 }
 
 /**
  * 마크와 이름을 묶은 홈(`/`) 링크. 머리 제목(`h1`) 안에 두므로 접근 이름은 보이는 이름 그대로 둔다.
+ * 마우스를 올리거나 키보드로 초점이 오면 마크가 한 번 다시 그려진다(Button 안 아이콘과 같은 규칙).
  */
 export function BrandLogo({ label, className }: { label: string; className?: string }) {
+  const [active, setActive] = useState(false);
+  const onFocus = (event: FocusEvent<HTMLAnchorElement>) => {
+    if (event.currentTarget.matches(':focus-visible')) setActive(true);
+  };
+
   return (
     <Link
       href="/"
@@ -40,8 +41,12 @@ export function BrandLogo({ label, className }: { label: string; className?: str
         'focus-visible:ring-ring focus-visible:ring-offset-background inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         className,
       )}
+      onBlur={() => setActive(false)}
+      onFocus={onFocus}
+      onMouseEnter={() => setActive(true)}
+      onMouseLeave={() => setActive(false)}
     >
-      <BrandMark />
+      <BrandMark active={active} />
       <span className="font-semibold tracking-tight">{label}</span>
     </Link>
   );
