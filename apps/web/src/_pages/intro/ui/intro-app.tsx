@@ -18,6 +18,7 @@ import {
   formatWon,
   WHEEL_INCH,
 } from '@/_pages/estimate/index.model';
+import { ShapeWaves } from '@/shared/ui/shape-waves';
 
 import { sequenceFrames } from '../model/frame-shots';
 import { chooseInIntro, createIntroSelection, type IntroSlot } from '../model/intro-selection';
@@ -219,8 +220,11 @@ export function IntroApp() {
 
       <main>
         {/* 1. 히어로: 차가 멀리 정면에서 앞 3/4로 다가오는 장면이 한 번 재생된다(Apple의 히어로 영상). */}
-        <section aria-labelledby="intro-title" className="-mt-13">
+        <section aria-labelledby="intro-title" className="relative -mt-13">
+          {/* 차 뒤의 도형 물결. 프레임은 바탕이 투명해서 시퀀스의 바탕만 비우면 그 뒤로 보인다. 제목이 위에 놓여 옅게 둔다. */}
+          <ShapeWaves className="absolute inset-0 dark:[--waves-opacity:0.3]" />
           <ScrollImageSequence
+            className="bg-transparent"
             mode="play"
             playSeconds={2.6}
             alt="흰색 X5가 어둠 속에서 다가옵니다."
