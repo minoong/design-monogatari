@@ -49,6 +49,8 @@ export function StillStack({
               alt=""
               aria-hidden
               fill
+              // 보이는 장면만 바로 불러온다(화면 위쪽에 오면 LCP 후보가 된다). 나머지는 고를 때를 위해 늦게 불러온다.
+              loading={on ? 'eager' : 'lazy'}
               src={layer.src}
               sizes="(min-width: 64rem) 66vw, 100vw"
               className={cn(

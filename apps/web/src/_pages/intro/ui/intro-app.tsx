@@ -8,7 +8,7 @@ import { ScrollImageSequence } from '@repo/ui/scroll-image-sequence';
 import { vehicleById } from '@repo/vehicle-3d/vehicles';
 import { INSIDE_VIEW_NOTE_APPROX } from '@repo/vehicle-3d/views';
 import Link from 'next/link';
-import { type CSSProperties, useMemo, useState } from 'react';
+import { type CSSProperties, useLayoutEffect, useMemo, useState } from 'react';
 
 import {
   calculateQuote,
@@ -85,6 +85,94 @@ function rise(order: number): CSSProperties {
   return { '--rise-i': order } as CSSProperties;
 }
 
+const SCROLL_KEY = 'intro-scroll';
+
+/** 문서를 처음 연 뒤 첫 마운트인지(새로고침·뒤로 가기로 문서를 연 경우만 되살린다). */
+let firstMount = true;
+/** 마지막 이동이 브라우저 뒤로·앞으로(popstate)였는지. 앱 안 이동(견적 화면 → 뒤로)도 되살린다. */
+let cameBack = false;
+/** 이번 마운트가 되살릴 위치. 개발 모드의 두 번 실행(StrictMode)에서도 한 번만 정하고, 옮긴 뒤에 비운다. */
+let pending: number | null = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    cameBack = true;
+  });
+}
+
+/** 인트로에서 마지막으로 본 스크롤 위치. 떠날 때는 이미 다음 화면이 그려져 `scrollY`가 0이라, 스크롤할 때마다 기억해 둔다. */
+let lastY = 0;
+
+function saveScroll() {
+  try {
+    sessionStorage.setItem(SCROLL_KEY, String(Math.round(lastY)));
+  } catch {
+    // 저장할 수 없으면 다음에 맨 위에서 시작한다.
+  }
+}
+
+function readSaved() {
+  try {
+    return Number(sessionStorage.getItem(SCROLL_KEY) ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * 새로고침·뒤로 가기로 돌아올 때 스크롤 위치를 직접 되살린다. 브라우저나 라우터가 되살리면 고정 구간의 여백(화면 높이의 몇 배)이
+ * 생기기 전이라 문서가 짧아서, 위치가 잘린 채 엉뚱한 구간에 떨어진다(y 7000 → 4120). 고정 구간은 첫 렌더의 레이아웃 효과에서
+ * 만들어지므로 두 프레임 뒤에 옮긴다. 떠날 때(`pagehide`, 앱 안 이동으로 사라질 때) 위치를 저장하고, 새로 들어온 경우에는
+ * 맨 위에서 시작한다. 위치를 옮기기 전에 정리되면(개발 모드의 두 번 실행) 저장하지 않아 저장값이 0으로 덮이지 않는다.
+ */
+function useScrollMemory() {
+  // 레이아웃 효과: 사라질 때 이 정리가 자식(고정 구간)의 정리보다 먼저 돈다. 고정 구간이 풀리며 문서가 줄어드는 스크롤 이벤트가
+  // 기억한 위치(약 450px 덜 내려간 값)를 덮기 전에 저장하고 리스너를 뗀다.
+  useLayoutEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    if (pending === null) {
+      const navigation = performance.getEntriesByType('navigation')[0] as
+        PerformanceNavigationTiming | undefined;
+      const documentReturn =
+        firstMount && (navigation?.type === 'reload' || navigation?.type === 'back_forward');
+      pending = documentReturn || cameBack ? readSaved() : 0;
+      firstMount = false;
+      cameBack = false;
+    }
+
+    let settled = false;
+    let leaving = false;
+    const remember = () => {
+      if (settled && !leaving) lastY = window.scrollY;
+    };
+    // 링크로 떠나는 순간(클릭)에 저장하고 그 뒤로는 기억을 멈춘다. 다음 화면이 그려지는 동안의 스크롤 변화는 사용자의 위치가 아니다.
+    const onClick = (event: MouseEvent) => {
+      if (!settled || !(event.target as Element | null)?.closest?.('a[href]')) return;
+      saveScroll();
+      leaving = true;
+    };
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (pending) window.scrollTo(0, pending);
+        pending = null;
+        settled = true;
+        lastY = window.scrollY;
+      });
+    });
+    window.addEventListener('scroll', remember, { passive: true });
+    window.addEventListener('pagehide', saveScroll);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      if (settled && !leaving) saveScroll();
+      window.removeEventListener('scroll', remember);
+      window.removeEventListener('pagehide', saveScroll);
+      document.removeEventListener('click', onClick, true);
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
+}
+
 function labelOf(slot: IntroSlot, id: string) {
   return CATALOG[slot].find((item) => item.id === id)?.label ?? '';
 }
@@ -93,6 +181,7 @@ export function IntroApp() {
   const [selection, setSelection] = useState(createIntroSelection);
   const [notices, setNotices] = useState<IntroNotices>({});
   const [rolls, setRolls] = useState<Partial<Record<RollSlot, 'up' | 'down'>>>({});
+  useScrollMemory();
 
   const quote = useMemo(() => calculateQuote(selection, DEFAULT_OPTIONS), [selection]);
   // 인트로에서 고른 사양을 견적 화면이 그대로 이어받는다.
@@ -196,7 +285,10 @@ export function IntroApp() {
         <OrbitScene title="어느 각도에서 봐도." callouts={CALLOUTS} />
 
         {/* 4. 큰 숫자 사양(밝은 구역으로 하드컷) */}
-        <section className={cn(LIGHT_SCOPE, 'bg-muted text-foreground px-6 py-32 sm:py-40')}>
+        <section
+          data-nav-theme="light"
+          className={cn(LIGHT_SCOPE, 'bg-muted text-foreground px-6 py-24 sm:py-40')}
+        >
           <div className="mx-auto flex max-w-6xl flex-col gap-16">
             <SceneHeading align="start" title="숫자로 먼저 보십시오." />
             <RevealGroup
@@ -229,9 +321,10 @@ export function IntroApp() {
         {/* 6. 구성기: 색과 휠(밝은 구역) */}
         <section
           aria-labelledby="intro-build-title"
+          data-nav-theme="light"
           className={cn(LIGHT_SCOPE, 'bg-background text-foreground px-6 py-28 sm:py-36')}
         >
-          <div className="mx-auto flex max-w-7xl flex-col gap-14">
+          <div className="mx-auto flex max-w-6xl flex-col gap-14">
             <SceneHeading
               eyebrow="직접 골라 보십시오"
               title={<span id="intro-build-title">색과 휠을 바꾸면 바로 칠해집니다.</span>}
@@ -283,12 +376,12 @@ export function IntroApp() {
 
         {/* 8. 내장 색 */}
         <section aria-labelledby="intro-cabin-title" className="px-6 py-28 sm:py-36">
-          <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
             <StillStack
               layers={INTERIOR_LAYERS}
               active={selection.interior}
               alt={`선택한 내장 색: ${labelOf('interior', selection.interior)}`}
-              className="bg-background sticky top-13 z-20 lg:top-24 [&>div]:overflow-hidden [&>div]:rounded-lg"
+              className="bg-background sticky top-13 z-20 lg:top-24"
             />
             <ConfiguratorPanel
               label="내장 색상"
@@ -312,6 +405,7 @@ export function IntroApp() {
         {/* 9. 가격과 출발(밝은 구역) */}
         <section
           aria-labelledby="intro-price-title"
+          data-nav-theme="light"
           className={cn(LIGHT_SCOPE, 'bg-muted text-foreground px-6 py-28 sm:py-36')}
         >
           <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-start">
@@ -336,7 +430,7 @@ export function IntroApp() {
                 </p>
               </Reveal>
               <Reveal distance={30}>
-                <Button asChild size="large">
+                <Button asChild radius="pill">
                   <Link href={startHref}>지금 사양으로 견적 시작하기</Link>
                 </Button>
               </Reveal>
@@ -347,6 +441,7 @@ export function IntroApp() {
       </main>
 
       <footer
+        data-nav-theme="light"
         className={cn(
           LIGHT_SCOPE,
           'bg-muted text-muted-foreground border-border border-t px-6 py-10 text-xs',
