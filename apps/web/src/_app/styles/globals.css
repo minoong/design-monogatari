@@ -108,3 +108,25 @@ html:has([data-intro-root]) {
     animation-delay: calc(0.25s + var(--rise-i, 0) * 150ms);
   }
 }
+
+/*
+ * 견적 화면에 처음 들어올 때 층마다 거리·시간·지연이 다르게 한 번 들어온다(헤더는 위에서, 패널 제목·선택지·가격 막대는 아래에서).
+ * 앞에 있는 층일수록 더 멀리서 와서 깊이감이 난다. 차는 3D 카메라가 따로 다가온다(`InspectHandle.approach`).
+ * 단계를 옮길 때는 이 요소들이 그대로 있어서 다시 재생되지 않는다. 자바스크립트 없이 첫 화면에서 바로 재생되도록 CSS로 둔다(인트로의
+ * `intro-rise`와 같은 이유). 값: `--enter-y`(시작 위치), `--enter-duration`, `--enter-delay`.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes estimate-enter {
+    from {
+      opacity: 0;
+      translate: 0 var(--enter-y, 16px);
+    }
+  }
+}
+
+@utility estimate-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: estimate-enter var(--enter-duration, 0.8s) cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--enter-delay, 0s);
+  }
+}

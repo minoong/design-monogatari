@@ -265,7 +265,8 @@ export function EstimateApp({
             >
               <div className="flex-1 p-4 lg:p-8 print:p-0">
                 <div className="flex flex-col gap-6">
-                  <div>
+                  {/* 처음 들어올 때 층마다 거리와 지연을 달리해 들어온다(`estimate-enter`, 앱 globals.css). 제목이 가장 멀리서 온다. */}
+                  <div className="estimate-enter [--enter-delay:0.2s] [--enter-duration:0.9s] [--enter-y:36px]">
                     <h2
                       id="step-title"
                       ref={headingRef}
@@ -278,22 +279,24 @@ export function EstimateApp({
                     <p className="text-muted-foreground mt-1 text-sm">{STEP_INTRO[state.step]}</p>
                   </div>
 
-                  {state.step === 'model' ? <ModelStep {...panelProps} /> : null}
-                  {state.step === 'exterior' ? <ExteriorStep {...panelProps} /> : null}
-                  {state.step === 'wheel' ? <WheelStep {...panelProps} /> : null}
-                  {state.step === 'seat' ? <SeatStep {...panelProps} /> : null}
-                  {state.step === 'interior' ? <InteriorStep {...panelProps} /> : null}
-                  {state.step === 'options' ? <OptionsStep {...panelProps} /> : null}
-                  {state.step === 'accessories' ? <AccessoriesStep {...panelProps} /> : null}
-                  {state.step === 'result' ? (
-                    <ResultStep
-                      {...panelProps}
-                      captureImage={captureImage}
-                      imageName={`X5-견적-${colorLabel}.png`}
-                      quote={quote}
-                      shareUrl={shareUrl}
-                    />
-                  ) : null}
+                  <div className="estimate-enter flex flex-col gap-6 [--enter-delay:0.32s] [--enter-duration:0.9s] [--enter-y:22px]">
+                    {state.step === 'model' ? <ModelStep {...panelProps} /> : null}
+                    {state.step === 'exterior' ? <ExteriorStep {...panelProps} /> : null}
+                    {state.step === 'wheel' ? <WheelStep {...panelProps} /> : null}
+                    {state.step === 'seat' ? <SeatStep {...panelProps} /> : null}
+                    {state.step === 'interior' ? <InteriorStep {...panelProps} /> : null}
+                    {state.step === 'options' ? <OptionsStep {...panelProps} /> : null}
+                    {state.step === 'accessories' ? <AccessoriesStep {...panelProps} /> : null}
+                    {state.step === 'result' ? (
+                      <ResultStep
+                        {...panelProps}
+                        captureImage={captureImage}
+                        imageName={`X5-견적-${colorLabel}.png`}
+                        quote={quote}
+                        shareUrl={shareUrl}
+                      />
+                    ) : null}
+                  </div>
                 </div>
                 {/* 좁은 화면에서는 차량 아래에 둘 자리가 없어 패널 맨 끝에 둔다(모델 출처 고지는 차량을 보여 주는 곳에 늘 있어야 한다). */}
                 <StageNotes className="text-muted-foreground text-caption mt-8 flex flex-col gap-1 lg:hidden print:hidden" />
@@ -301,7 +304,7 @@ export function EstimateApp({
 
               <PriceBar
                 aria-label="견적 금액과 단계 이동"
-                className="sticky bottom-0 z-10 mt-auto gap-x-3 gap-y-2 lg:gap-y-4 lg:px-8 lg:py-5 print:hidden"
+                className="estimate-enter sticky bottom-0 z-10 mt-auto gap-x-3 gap-y-2 [--enter-delay:0.44s] [--enter-y:48px] lg:gap-y-4 lg:px-8 lg:py-5 print:hidden"
               >
                 {state.step === 'result' ? (
                   <PriceBarTotal

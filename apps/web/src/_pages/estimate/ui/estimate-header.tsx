@@ -28,7 +28,7 @@ export function EstimateHeader({
   summary: ReactNode;
 }) {
   return (
-    <header className="border-border bg-background split:h-16 split:flex-nowrap sticky top-0 z-30 flex shrink-0 flex-wrap items-center gap-x-4 border-b px-4 lg:px-6 print:hidden">
+    <header className="estimate-enter border-border bg-background split:h-16 split:flex-nowrap sticky top-0 z-30 flex shrink-0 flex-wrap items-center gap-x-4 border-b px-4 [--enter-duration:0.6s] [--enter-y:-14px] lg:px-6 print:hidden">
       <div className="split:h-auto split:flex-none flex h-14 min-w-0 flex-1 items-center">
         <h1 className="text-body flex shrink-0">
           <BrandLogo label="X5 견적" />
