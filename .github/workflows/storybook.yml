@@ -1,0 +1,57 @@
+name: Storybook
+
+# @repo/ui Storybook 을 정적으로 빌드해 GitHub Pages 에 올린다.
+# 주소: https://minoong.github.io/design-monogatari/
+# 3D 모델·HDR 은 라이선스 방침상 build-storybook 후처리(prune-storybook-models.mjs)가 지우므로,
+# 배포본의 3D 스토리는 모델 없이 뜬다.
+# 공식 절차: https://storybook.js.org/docs/sharing/publish-storybook
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/ui/**
+      - packages/vehicle-3d/**
+      - pnpm-lock.yaml
+      - .github/workflows/storybook.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포 도중 취소하면 Pages 가 반쯤 바뀐 상태가 될 수 있어 진행 중인 배포는 끝까지 둔다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Storybook
+        run: pnpm --filter @repo/ui build-storybook
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/ui/storybook-static
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

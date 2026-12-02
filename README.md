@@ -41,6 +41,7 @@ pnpm --filter @repo/ui storybook   # component docs (port 6006, Light/Dark theme
 
 - **pre-commit**: husky + lint-staged (staged Prettier + ESLint fix)
 - **CI**: GitHub Actions runs `pnpm verify` on push/PR to `main`
+- **Storybook**: published to GitHub Pages at <https://minoong.github.io/design-monogatari/> on every push to `main` that touches `packages/ui` or `packages/vehicle-3d` (`.github/workflows/storybook.yml`). 3D models are pruned from the build, so 3D stories render without them
 - Agent docs: [AGENTS.md](AGENTS.md), visual spec [DESIGN.md](DESIGN.md), rule `.claude/rules/code-quality.md`
 
 ## Build
