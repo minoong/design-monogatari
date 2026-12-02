@@ -6,7 +6,7 @@
       "description": "Build the registry JSON (public/r) and the docs app",
       "env": ["SITE_URL"],
       "inputs": [
-        "$TURBO_DEFAULT$",
+        "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/registry.json",
         "$TURBO_ROOT$/registry/**",
         "$TURBO_ROOT$/scripts/build-registry.mjs"

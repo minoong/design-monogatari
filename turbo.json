@@ -9,9 +9,8 @@
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**", "storybook-static/**"]
     },
     "lint": {
-      "description": "Run ESLint in each package",
-      "dependsOn": [],
-      "inputs": ["$TURBO_DEFAULT$", "eslint.config.*", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs"]
+      "description": "Run ESLint in each package (re-runs when a workspace dependency such as @repo/eslint-config changes)",
+      "dependsOn": ["topo"]
     },
     "test": {
       "description": "Run unit tests (vitest) for pure TypeScript models",
@@ -74,7 +73,6 @@
     },
     "//#format:check": {
       "description": "Check Prettier formatting for the whole repository",
-      "inputs": ["$TURBO_DEFAULT$", "**/*.{ts,tsx,md,mdx,json,css,mjs,js}", "!pnpm-lock.yaml"],
       "outputs": []
     }
   }
