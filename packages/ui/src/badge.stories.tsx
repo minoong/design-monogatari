@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './badge';
 
 const meta = {
-  title: '컴포넌트/배지',
+  title: '컴포넌트/표시/배지',
   component: Badge,
   tags: ['autodocs'],
   parameters: {

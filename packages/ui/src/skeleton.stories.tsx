@@ -5,7 +5,7 @@ import { Button } from './button';
 import { Skeleton, SkeletonGroup } from './skeleton';
 
 const meta = {
-  title: '컴포넌트/스켈레톤',
+  title: '컴포넌트/피드백/스켈레톤',
   component: Skeleton,
   tags: ['autodocs'],
   parameters: {

@@ -6,7 +6,7 @@ import { noControls } from './storybook/arg-types';
 import { Switch } from './switch';
 
 const meta = {
-  title: '컴포넌트/스위치',
+  title: '컴포넌트/입력/스위치',
   component: Switch,
   tags: ['autodocs'],
   parameters: {

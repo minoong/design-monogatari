@@ -16,7 +16,7 @@ type TooltipArgs = {
 };
 
 const meta = {
-  title: '컴포넌트/툴팁',
+  title: '컴포넌트/피드백/툴팁',
   component: Tooltip,
   tags: ['autodocs'],
   parameters: {

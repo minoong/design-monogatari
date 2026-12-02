@@ -3,7 +3,8 @@ import type { StorybookConfig } from '@storybook/react-vite';
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-mcp'],
-  features: { componentsManifest: true },
+  // 사이드바 위 영어 시작 안내(Get started) 상자는 이 저장소에 필요 없다.
+  features: { componentsManifest: true, sidebarOnboardingChecklist: false },
   staticDirs: [
     { from: './public', to: '/' },
     // 앱이 커밋한 웹용 X5 모델을 그대로 서빙한다. 정적 빌드에서는 prune-storybook-models.mjs 가 지운다.

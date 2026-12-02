@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Card, CardDescription, CardHeader, CardTitle } from './card';
 
 const meta = {
-  title: '컴포넌트/카드',
+  title: '컴포넌트/표시/카드',
   component: Card,
   tags: ['autodocs'],
   parameters: {

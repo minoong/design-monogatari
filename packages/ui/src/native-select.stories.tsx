@@ -4,7 +4,7 @@ import { Label } from './label';
 import { NativeSelect } from './native-select';
 
 const meta = {
-  title: '컴포넌트/네이티브 셀렉트',
+  title: '컴포넌트/입력/네이티브 셀렉트',
   component: NativeSelect,
   tags: ['autodocs'],
   parameters: {

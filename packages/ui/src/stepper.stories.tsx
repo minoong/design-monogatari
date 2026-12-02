@@ -50,7 +50,7 @@ function EstimateStepper({
 }
 
 const meta = {
-  title: '컴포넌트/스테퍼',
+  title: '컴포넌트/견적 선택/스테퍼',
   component: Stepper,
   tags: ['autodocs'],
   parameters: {

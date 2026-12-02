@@ -5,7 +5,7 @@ import { PackageRow } from './package-row';
 import { noControls, textControls } from './storybook/arg-types';
 
 const meta = {
-  title: '컴포넌트/패키지 행',
+  title: '컴포넌트/견적 선택/패키지 행',
   component: PackageRow,
   tags: ['autodocs'],
   parameters: {

@@ -8,7 +8,7 @@ import { XIcon } from './icons/x';
 import { StoryReplay } from './story-replay';
 
 const meta = {
-  title: '컴포넌트/버튼',
+  title: '컴포넌트/액션/버튼',
   component: Button,
   tags: ['autodocs'],
   parameters: {

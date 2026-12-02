@@ -7,7 +7,7 @@ import { Presence, type PresenceFrom, type PresenceVariant } from './presence';
 import { SwitchField } from './switch-field';
 
 const meta = {
-  title: '컴포넌트/등장 (Presence)',
+  title: '컴포넌트/모션/등장 (Presence)',
   component: Presence,
   tags: ['autodocs'],
   parameters: {

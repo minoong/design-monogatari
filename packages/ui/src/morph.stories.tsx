@@ -8,7 +8,7 @@ import { SwitchField } from './switch-field';
 const FRAME = 'bg-background/95 border-border max-w-full border backdrop-blur-sm';
 
 const meta = {
-  title: '컴포넌트/변형 (Morph)',
+  title: '컴포넌트/모션/변형 (Morph)',
   component: Morph,
   tags: ['autodocs'],
   parameters: {

@@ -34,7 +34,7 @@ function ControlledSwatches(props: ComponentProps<typeof ColorSwatchGroup>) {
 }
 
 const meta = {
-  title: '컴포넌트/색 칩 그룹',
+  title: '컴포넌트/견적 선택/색 칩 그룹',
   component: ColorSwatchGroup,
   tags: ['autodocs'],
   parameters: {

@@ -4,7 +4,7 @@ import { Field, FieldError, FieldLabel } from './field';
 import { Input } from './input';
 
 const meta = {
-  title: '컴포넌트/필드',
+  title: '컴포넌트/입력/필드',
   component: Field,
   tags: ['autodocs'],
   parameters: {

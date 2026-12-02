@@ -24,7 +24,7 @@ type PriceBarArgs = PriceBarProps & {
 };
 
 const meta = {
-  title: '컴포넌트/가격 막대',
+  title: '컴포넌트/견적 선택/가격 막대',
   component: PriceBar,
   tags: ['autodocs'],
   parameters: {

@@ -30,7 +30,7 @@ function Cards() {
 }
 
 const meta = {
-  title: '컴포넌트/리빌',
+  title: '컴포넌트/모션/리빌',
   component: Reveal,
   tags: ['autodocs'],
   parameters: {

@@ -5,7 +5,7 @@ import { Checkbox } from './checkbox';
 import { Label } from './label';
 
 const meta = {
-  title: '컴포넌트/체크박스',
+  title: '컴포넌트/입력/체크박스',
   component: Checkbox,
   tags: ['autodocs'],
   parameters: {

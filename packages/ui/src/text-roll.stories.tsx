@@ -9,7 +9,7 @@ import { TextRoll } from './text-roll';
 const STEPS = ['모델', '외장 색상', '휠', '시트', '내장', '선택 품목', '액세서리', '견적 결과'];
 
 const meta = {
-  title: '컴포넌트/글자 롤',
+  title: '컴포넌트/모션/글자 롤',
   component: TextRoll,
   tags: ['autodocs'],
   parameters: {

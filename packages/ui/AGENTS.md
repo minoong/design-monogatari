@@ -54,9 +54,9 @@ pnpm --filter @repo/ui copy:car
 ```
 
 Stories live next to components: `src/*.stories.tsx`. Foundations: `src/foundations/*.stories.tsx`.
-Theme: the toolbar in `.storybook/preview.tsx` (`globalTypes.theme` + `ThemeDecorator`) applies `html.light` / `html.dark`.
+Sidebar: roots 파운데이션 / 컴포넌트 / 데모; a component's title is `컴포넌트/<group>/<이름>` with group 액션, 입력, 견적 선택, 표시, 피드백, 오버레이 or 모션 (`pnpm component:new` scaffolds `컴포넌트/<Name>`: move it into a group, add it to `storySort` in `.storybook/preview.tsx` and to `GROUPS` in `src/foundations/overview.stories.tsx`). Single-story foundation pages set the story `name` to the title segment so the sidebar shows one row. `.storybook/manager.ts`: chrome theme from DESIGN.md (light/dark picked from the OS at load, brand image `.storybook/public/brand-*.svg`), addon panel hidden on 파운데이션 pages; `main.ts` turns off the onboarding checklist. Theme: the toolbar in `.storybook/preview.tsx` (`globalTypes.theme` + `ThemeDecorator`) applies `html.light` / `html.dark`.
 `parameters.layout: 'fullscreen'` stories skip ThemeDecorator `p-8` so full-height stages are not clipped below the iframe.
-3D car stories (`컴포넌트/차량 3D`, `src/storybook/vehicle-3d/`) are Storybook chrome around the viewer from `@repo/vehicle-3d`: the stage (`inspect-stage.tsx`), the paint-chip and zoom overlay (`overlay.tsx`, uses `Button` and the animated arrow / maximize / minimize / rotate-ccw / sun icons), and the credit line. The stories do not use page scroll. The 3D engine, model handling, assets, and licensing notes live in `packages/vehicle-3d/AGENTS.md`. `three` is not a dependency of this package. Not a public `@repo/ui/*` export, not in the registry.
+3D car stories (`데모/차량 3D`, `src/storybook/vehicle-3d/`) are Storybook chrome around the viewer from `@repo/vehicle-3d`: the stage (`inspect-stage.tsx`), the paint-chip and zoom overlay (`overlay.tsx`, uses `Button` and the animated arrow / maximize / minimize / rotate-ccw / sun icons), and the credit line. The stories do not use page scroll. The 3D engine, model handling, assets, and licensing notes live in `packages/vehicle-3d/AGENTS.md`. `three` is not a dependency of this package. Not a public `@repo/ui/*` export, not in the registry.
 
 ## Skills when working here
 
