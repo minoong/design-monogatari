@@ -260,7 +260,7 @@ export function EstimateApp({
           >
             <div
               ref={scrollRef}
-              className="tiny:overflow-visible relative flex min-h-0 flex-1 scroll-pb-28 scrollbar-gutter-stable flex-col overflow-y-auto overscroll-contain print:overflow-visible"
+              className="tiny:overflow-visible relative flex min-h-0 flex-1 scrollbar-gutter-stable flex-col overflow-y-auto overscroll-contain print:overflow-visible"
               onScroll={handleScroll}
             >
               <div className="flex-1 p-4 lg:p-8 print:p-0">
@@ -301,58 +301,59 @@ export function EstimateApp({
                 {/* 좁은 화면에서는 차량 아래에 둘 자리가 없어 패널 맨 끝에 둔다(모델 출처 고지는 차량을 보여 주는 곳에 늘 있어야 한다). */}
                 <StageNotes className="text-muted-foreground text-caption mt-8 flex flex-col gap-1 lg:hidden print:hidden" />
               </div>
-
-              <PriceBar
-                aria-label="견적 금액과 단계 이동"
-                className="estimate-enter sticky bottom-0 z-10 mt-auto gap-x-3 gap-y-2 [--enter-delay:0.44s] [--enter-y:48px] lg:gap-y-4 lg:px-8 lg:py-5 print:hidden"
-              >
-                {state.step === 'result' ? (
-                  <PriceBarTotal
-                    amount={quote.total}
-                    label="예상 총 비용"
-                    note={
-                      <span className="hidden lg:inline">
-                        취득세와 부대비용을 포함한 금액입니다
-                      </span>
-                    }
-                  />
-                ) : (
-                  <PriceBarTotal
-                    amount={quote.listPrice}
-                    note={<span className="hidden lg:inline">취득세와 부대비용은 별도입니다</span>}
-                  />
-                )}
-                <PriceBarActions className="ml-auto flex-nowrap lg:ml-0 lg:w-full [&>button]:lg:flex-1">
-                  {/* 320px에서는 라벨 + 글자 두 버튼이 안쪽 폭을 1px 넘어 막대가 두 줄이 됐다. "다음"이 함께 있는 단계에서만 sm 미만에서 이전을 아이콘 버튼으로 줄인다(같은 단계 이동, 이름은 그대로 "이전"). 결과 단계는 버튼이 하나뿐이라 글자 버튼을 그대로 둔다. */}
-                  {next ? (
-                    <IconButton
-                      {...previousProps}
-                      aria-label="이전"
-                      className="sm:hidden"
-                      radius="lg"
-                      size="large"
-                    >
-                      <ArrowLeftIcon />
-                    </IconButton>
-                  ) : null}
-                  <Button {...previousProps} className={next ? 'max-sm:hidden' : undefined}>
-                    <ArrowLeftIcon data-icon="inline-start" />
-                    이전
-                  </Button>
-                  {next ? (
-                    <Button
-                      variant="primary"
-                      onClick={() => {
-                        dispatch({ type: 'go', step: next });
-                      }}
-                    >
-                      다음
-                      <ArrowRightIcon data-icon="inline-end" />
-                    </Button>
-                  ) : null}
-                </PriceBarActions>
-              </PriceBar>
             </div>
+
+            {/* 막대는 스크롤 영역 밖, 패널 맨 아래에 둔다. 스크롤 영역 안에서 sticky로 붙이면 iOS 사파리가 관성·바운스 스크롤과
+                차량 영역이 줄어드는 동안 한 프레임씩 늦게 따라붙어 막대가 떨리고 그 틈으로 뒤 내용이 비쳤다.
+                문서 전체가 스크롤되는 낮은 가로 화면(`tiny`)에서만 화면 아래에 붙인다. */}
+            <PriceBar
+              aria-label="견적 금액과 단계 이동"
+              className="estimate-enter tiny:sticky tiny:bottom-0 tiny:z-10 shrink-0 gap-x-3 gap-y-2 [--enter-delay:0.44s] [--enter-y:48px] lg:gap-y-4 lg:px-8 lg:py-5 print:hidden"
+            >
+              {state.step === 'result' ? (
+                <PriceBarTotal
+                  amount={quote.total}
+                  label="예상 총 비용"
+                  note={
+                    <span className="hidden lg:inline">취득세와 부대비용을 포함한 금액입니다</span>
+                  }
+                />
+              ) : (
+                <PriceBarTotal
+                  amount={quote.listPrice}
+                  note={<span className="hidden lg:inline">취득세와 부대비용은 별도입니다</span>}
+                />
+              )}
+              <PriceBarActions className="ml-auto flex-nowrap lg:ml-0 lg:w-full [&>button]:lg:flex-1">
+                {/* 320px에서는 라벨 + 글자 두 버튼이 안쪽 폭을 1px 넘어 막대가 두 줄이 됐다. "다음"이 함께 있는 단계에서만 sm 미만에서 이전을 아이콘 버튼으로 줄인다(같은 단계 이동, 이름은 그대로 "이전"). 결과 단계는 버튼이 하나뿐이라 글자 버튼을 그대로 둔다. */}
+                {next ? (
+                  <IconButton
+                    {...previousProps}
+                    aria-label="이전"
+                    className="sm:hidden"
+                    radius="lg"
+                    size="large"
+                  >
+                    <ArrowLeftIcon />
+                  </IconButton>
+                ) : null}
+                <Button {...previousProps} className={next ? 'max-sm:hidden' : undefined}>
+                  <ArrowLeftIcon data-icon="inline-start" />
+                  이전
+                </Button>
+                {next ? (
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      dispatch({ type: 'go', step: next });
+                    }}
+                  >
+                    다음
+                    <ArrowRightIcon data-icon="inline-end" />
+                  </Button>
+                ) : null}
+              </PriceBarActions>
+            </PriceBar>
           </section>
         </main>
 
