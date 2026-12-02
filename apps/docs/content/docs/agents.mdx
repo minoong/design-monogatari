@@ -43,7 +43,7 @@ icon: Bot
 모든 페이지 주소 뒤에 `.md`를 붙이면 그 페이지의 Markdown 본문이 나옵니다.
 
 ```bash
-curl https://<문서-주소>/docs/components/badge.md
+curl https://design-monogatari-docs.vercel.app/docs/components/badge.md
 ```
 
 `next.config.mjs`의 `rewrites`가 `/docs/<경로>.md`를 내부 라우트(`/llms.mdx/docs/<경로>/content.md`)로 보냅니다.
@@ -53,7 +53,7 @@ curl https://<문서-주소>/docs/components/badge.md
 주소 뒤에 `.md`를 붙이기 어려운 도구를 위해, 요청이 HTML보다 `text/markdown`을 먼저 요구하면 같은 `/docs/...` 주소에서 Markdown을 돌려줍니다.
 
 ```bash
-curl -H "Accept: text/markdown" https://<문서-주소>/docs/components/badge
+curl -H "Accept: text/markdown" https://design-monogatari-docs.vercel.app/docs/components/badge
 ```
 
 - `/docs` 아래 주소에만 적용됩니다. 브라우저의 일반 요청(`text/html`, `*/*`)은 그대로 HTML입니다.
@@ -77,5 +77,5 @@ Claude Code에서 이 문서를 근거로 컴포넌트를 쓰게 하려면 이 �
 
 ## 알아 둘 점
 
-- 이 사이트가 호스팅되기 전에는 위 예시의 `<문서-주소>`를 개발 서버 주소(`http://localhost:3001`)로 바꿔 쓰십시오.
+- 로컬에서 확인할 때는 위 예시의 주소를 개발 서버 주소(`http://localhost:3001`)로 바꿔 쓰십시오.
 - MCP 서버처럼 에이전트가 문서를 직접 질의하는 경로는 아직 없습니다.

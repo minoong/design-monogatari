@@ -42,6 +42,7 @@ pnpm --filter @repo/ui storybook   # component docs (port 6006, Light/Dark theme
 - **pre-commit**: husky + lint-staged (staged Prettier + ESLint fix)
 - **CI**: GitHub Actions runs `pnpm verify` on push/PR to `main`
 - **Storybook**: published to GitHub Pages at <https://minoong.github.io/design-monogatari/> on every push to `main` that touches `packages/ui` or `packages/vehicle-3d` (`.github/workflows/storybook.yml`). 3D models are pruned from the build, so 3D stories render without them
+- **Vercel** (team `minoongs-projects`, Git-connected, production branch `main`): estimate app <https://design-monogatari.vercel.app> (project `design-monogatari`, root `apps/web`), docs <https://design-monogatari-docs.vercel.app> (project `design-monogatari-docs`, root `apps/docs`). Both use Node 24.x and `ENABLE_EXPERIMENTAL_COREPACK=1` so Vercel installs with the pinned `packageManager` pnpm; the docs project sets `SITE_URL` to its production URL so the hosted registry (`/r/*.json`) points at itself
 - Agent docs: [AGENTS.md](AGENTS.md), visual spec [DESIGN.md](DESIGN.md), rule `.claude/rules/code-quality.md`
 
 ## Build
