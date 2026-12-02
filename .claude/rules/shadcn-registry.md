@@ -37,7 +37,7 @@ The reasons the theme item is shaped this way (palette in `cssVars.light`, `colo
 
 ```bash
 pnpm dlx shadcn@latest add minoong/design-monogatari/badge        # GitHub registry (public main)
-pnpm dlx shadcn@latest add https://<docs-host>/r/badge.json        # hosted registry (once deployed)
+pnpm dlx shadcn@latest add https://design-monogatari-docs.vercel.app/r/badge.json   # hosted registry (Vercel, SITE_URL set on the docs project)
 ```
 
 Validate the registry file: `pnpm exec shadcn registry validate registry.json` (the workflow runs it too).
