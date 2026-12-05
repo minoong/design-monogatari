@@ -7,9 +7,6 @@ import type { CSSProperties, ReactNode } from 'react';
 
 import { sequenceFrames } from '../model/frame-shots';
 
-/** 위에 붙는 로컬 내비의 높이(px). 고정 장면이 그 아래에 붙는다. `IntroNav`의 `h-13`과 같다. */
-export const NAV_PX = 52;
-
 /** 좁은 화면 기준. `ScrollImageSequence`의 기본 `smallQuery`와 같다. */
 const SMALL = '(max-width: 47.999rem)';
 
@@ -122,21 +119,24 @@ export function OrbitScene({
   const base = 0.78;
   const step = 0.045;
   return (
-    <section aria-label="360° 외관" className="dark bg-background text-foreground">
+    <section
+      id="intro-design"
+      aria-label="360° 외관"
+      className="dark bg-background text-foreground"
+    >
       <ScrollImageSequence
         alt="차량이 앞모습에서 한 바퀴 돌아 옆모습으로 멈춥니다."
         frames={sequenceFrames('orbit', 'lg')}
         smallFrames={sequenceFrames('orbit', 'sm')}
         smallQuery={SMALL}
         pinDistance={3.2}
-        pinOffset={NAV_PX}
         frameRange={[0.08, 0.74]}
         restingProgress={1}
         portraitZoom={1.45}
         focusY={0.62}
         overlay="none"
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 px-6 pt-14 text-center break-keep sm:pt-20">
+        <div className="pointer-events-none absolute inset-x-0 top-0 px-6 pt-28 text-center break-keep sm:pt-32">
           <h2
             className="m-0 text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl"
             style={leaveAt(0.04)}
@@ -222,14 +222,13 @@ export function ApproachScene({
   pinDistance?: number;
 }) {
   return (
-    <section aria-label={label} className="dark bg-background text-foreground">
+    <section id={`intro-${id}`} aria-label={label} className="dark bg-background text-foreground">
       <ScrollImageSequence
         alt={alt}
         frames={sequenceFrames(id, 'lg')}
         smallFrames={sequenceFrames(id, 'sm')}
         smallQuery={SMALL}
         pinDistance={pinDistance}
-        pinOffset={NAV_PX}
         frameRange={[0.06, 0.82]}
         restingProgress={1}
         // 다가가는 장면은 차가 이미지 밖으로 나가므로 칸을 채운다(`contain`이면 이미지 가장자리에서 차체가 수평선으로 끊겨 보인다).
@@ -237,7 +236,7 @@ export function ApproachScene({
         focusY={0.6}
         overlay="none"
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 px-6 pt-14 text-center break-keep sm:pt-20">
+        <div className="pointer-events-none absolute inset-x-0 top-0 px-6 pt-28 text-center break-keep sm:pt-32">
           <h2
             className="m-0 text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl"
             style={leaveAt(0.05)}

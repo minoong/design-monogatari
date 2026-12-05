@@ -220,7 +220,7 @@ export function IntroApp() {
 
       <main>
         {/* 1. 히어로: 차가 멀리 정면에서 앞 3/4로 다가오는 장면이 한 번 재생된다(Apple의 히어로 영상). */}
-        <section aria-labelledby="intro-title" className="relative -mt-13">
+        <section aria-labelledby="intro-title" className="relative">
           {/* 차 뒤의 도형 물결. 프레임은 바탕이 투명해서 시퀀스의 바탕만 비우면 그 뒤로 보인다. 제목이 위에 놓여 옅게 둔다. */}
           <ShapeWaves className="absolute inset-0 dark:[--waves-opacity:0.3]" />
           <ScrollImageSequence
@@ -290,6 +290,7 @@ export function IntroApp() {
 
         {/* 4. 큰 숫자 사양(밝은 구역으로 하드컷) */}
         <section
+          id="intro-specs"
           data-nav-theme="light"
           className={cn(LIGHT_SCOPE, 'bg-muted text-foreground px-6 py-24 sm:py-40')}
         >
@@ -324,6 +325,7 @@ export function IntroApp() {
 
         {/* 6. 구성기: 색과 휠(밝은 구역) */}
         <section
+          id="intro-build"
           aria-labelledby="intro-build-title"
           data-nav-theme="light"
           className={cn(LIGHT_SCOPE, 'bg-background text-foreground px-6 py-28 sm:py-36')}
@@ -335,7 +337,7 @@ export function IntroApp() {
             />
             <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
               <StillStack
-                className="bg-background sticky top-13 z-20 lg:top-24"
+                className="bg-background sticky top-20 z-20 lg:top-24"
                 layers={EXTERIOR_LAYERS}
                 active={`${selection.color}-${selection.wheel}`}
                 crop
@@ -385,7 +387,7 @@ export function IntroApp() {
               layers={INTERIOR_LAYERS}
               active={selection.interior}
               alt={`선택한 내장 색: ${labelOf('interior', selection.interior)}`}
-              className="bg-background sticky top-13 z-20 lg:top-24"
+              className="bg-background sticky top-20 z-20 lg:top-24"
             />
             <ConfiguratorPanel
               label="내장 색상"
@@ -408,6 +410,7 @@ export function IntroApp() {
 
         {/* 9. 가격과 출발(밝은 구역) */}
         <section
+          id="intro-price"
           aria-labelledby="intro-price-title"
           data-nav-theme="light"
           className={cn(LIGHT_SCOPE, 'bg-muted text-foreground px-6 py-28 sm:py-36')}
