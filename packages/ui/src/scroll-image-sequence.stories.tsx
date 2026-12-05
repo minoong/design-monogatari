@@ -60,7 +60,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '`ScrollImageSequence`는 스크롤 진행도를 이미지 프레임에 매핑합니다. 핀과 스크럽은 GSAP ScrollTrigger입니다. Motion을 같은 노드에 넣지 마십시오. 에셋 URL은 소비자가 넣습니다.',
+          '`ScrollImageSequence`는 스크롤 진행도를 이미지 프레임에 매핑합니다. 핀과 스크럽은 GSAP ScrollTrigger입니다. Motion을 같은 노드에 넣지 마십시오. 에셋 URL은 소비자가 넣습니다. 프레임은 페이지의 모든 시퀀스가 함께 쓰는 대기열로 받습니다. 처음에는 처음·끝 프레임과 16장마다 한 장만 받고, 화면 3개 거리 안에 오면 나머지를 굵게 → 촘촘하게 받습니다. `mode="play"`는 프레임이 다 온 뒤 재생하고, 3초 안에 다 오지 않으면 재생하지 않고 마지막 장면을 보이며, 남은 프레임은 받지 않습니다.',
       },
     },
   },
