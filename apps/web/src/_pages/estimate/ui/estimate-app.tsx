@@ -79,6 +79,10 @@ function useShareUrl(query: string) {
   return origin ? `${origin}?${query}` : '';
 }
 
+/** "견적 보기" 뒤 결과로 넘어가기까지(ms). 견적을 모으는 순간을 보여 주려고 일부러 두는 잠깐이다. 감소 모션이면 문구만 짧게 보인다. */
+const COMPUTE_MS = 1200;
+const COMPUTE_MS_REDUCED = 500;
+
 export function EstimateApp({
   initial,
   restoreIssueCount,
@@ -92,6 +96,15 @@ export function EstimateApp({
   const scrollRef = useRef<HTMLDivElement>(null);
   // 좁은 화면에서 차량 영역의 크기. 패널을 아래로 내리면 줄고(compact), 맨 위로 돌아오면 다시 커진다.
   const [stageCompact, setStageCompact] = useState(false);
+  // "견적 보기"를 누른 뒤 결과로 넘어가기 전 잠깐의 계산 중 상태.
+  const [computing, setComputing] = useState(false);
+  const computeTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(computeTimer.current), []);
+  // 계산 중에 헤더 단계 링크로 다른 단계에 가면 결과로 끌고 가지 않는다(타이머가 끝날 때의 단계를 본다).
+  const stepNow = useRef(state.step);
+  useEffect(() => {
+    stepNow.current = state.step;
+  }, [state.step]);
   // 키보드 초점이 차량 영역 안에 있으면 줄이지 않는다. 줄이면 확대·회전 버튼이 빠져서, 옵션까지 내려갔다가
   // Shift+Tab으로 돌아온 키보드 사용자는 패널을 맨 위로 올리기 전까지 그 버튼에 갈 수 없었다(390px 측정).
   // 이 값으로 펼쳐 둔 동안 패널 높이가 바뀌며 생기는 스크롤 이벤트가 다시 줄이지 못하게, 줄임 상태와 따로 둔다.
@@ -145,15 +158,35 @@ export function EstimateApp({
     setTitleRoll({ index: stepIndex, direction: stepIndex > titleRoll.index ? 'up' : 'down' });
   }
   const previous = neighborStep(state.step, -1);
+  const next = neighborStep(state.step, 1);
+  const toResult = next === 'result';
+  // 계산 중 표시는 결과로 가는 버튼에만 붙인다(계산 중에 헤더로 다른 단계에 가면 그 단계 버튼은 평소대로다).
+  const busy = computing && toResult;
   // 이전 버튼은 폭에 따라 글자 버튼과 아이콘 버튼 둘 중 하나만 보인다. 같은 동작을 두 곳에 쓰지 않게 묶어 둔다.
   const previousProps = {
-    disabled: previous === null,
+    disabled: previous === null || busy,
     variant: 'secondary',
     onClick: () => {
       if (previous) dispatch({ type: 'go', step: previous });
     },
   } as const;
-  const next = neighborStep(state.step, 1);
+
+  /**
+   * 마지막 선택(액세서리)에서 결과로 갈 때만 "견적 보기"를 잠깐 계산 중으로 두고 넘어간다. 계산 자체는 바로 끝나지만, 고른 것을
+   * 모아 견적을 낸다는 순간을 버튼의 빛(`loader="halo"`)으로 보여 준다(사용자 요청, 2026-12-05). 감소 모션이면 빛 없이 문구만 짧게.
+   */
+  function goToResult() {
+    if (computing) return;
+    setComputing(true);
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? COMPUTE_MS_REDUCED
+      : COMPUTE_MS;
+    computeTimer.current = window.setTimeout(() => {
+      computeTimer.current = undefined;
+      setComputing(false);
+      if (stepNow.current === 'accessories') dispatch({ type: 'go', step: 'result' });
+    }, wait);
+  }
   const currentLabel = STEPS[stepIndex]?.label ?? '';
   const panelProps = {
     state,
@@ -375,6 +408,10 @@ export function EstimateApp({
             {/* 막대는 스크롤 영역 밖, 패널 맨 아래에 둔다. 스크롤 영역 안에서 sticky로 붙이면 iOS 사파리가 관성·바운스 스크롤과
                 차량 영역이 줄어드는 동안 한 프레임씩 늦게 따라붙어 막대가 떨리고 그 틈으로 뒤 내용이 비쳤다.
                 문서 전체가 스크롤되는 낮은 가로 화면(`tiny`)에서만 화면 아래에 붙인다. */}
+            {/* 버튼 글자가 바뀌는 것은 화면 읽기에 알려지지 않아서 계산 중임을 따로 알린다(늘 붙어 있는 상태 줄). */}
+            <span role="status" className="sr-only">
+              {busy ? '견적을 계산하고 있습니다' : ''}
+            </span>
             <PriceBar
               aria-label="견적 금액과 단계 이동"
               className="estimate-enter tiny:sticky tiny:bottom-0 tiny:z-10 shrink-0 gap-x-3 gap-y-2 [--enter-delay:0.44s] [--enter-y:48px] lg:gap-y-4 lg:px-8 lg:py-5 print:hidden"
@@ -413,12 +450,21 @@ export function EstimateApp({
                 {next ? (
                   <Button
                     variant="primary"
+                    loading={busy}
+                    loader="halo"
                     onClick={() => {
-                      dispatch({ type: 'go', step: next });
+                      if (toResult) goToResult();
+                      else dispatch({ type: 'go', step: next });
                     }}
                   >
-                    다음
-                    <ArrowRightIcon data-icon="inline-end" />
+                    {busy ? (
+                      '계산 중'
+                    ) : (
+                      <>
+                        {toResult ? '견적 보기' : '다음'}
+                        <ArrowRightIcon data-icon="inline-end" />
+                      </>
+                    )}
                   </Button>
                 ) : null}
               </PriceBarActions>

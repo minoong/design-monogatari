@@ -92,6 +92,14 @@
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-button-loader-dot: button-loader-dot 0.9s ease-in-out infinite;
+  /* `Button loader="halo"`: 빛 덩어리 셋이 서로 다른 주기로 아래 가장자리를 오간다. 나타나기는 `DURATION.fast`(0.18)를 손으로 옮긴 값이고,
+     오가는 주기(1.2·1.6·2.2초)는 반복이라 `DURATION`에 없는 값을 일부러 쓴다(점 세 개 로딩의 0.9초와 같은 성격). */
+  --animate-button-halo-in: button-halo-in 0.18s var(--ease-out-expo) both;
+  /* 스피너(판 포함): 글자가 한 글자씩 다 나온 뒤(`--halo-icon-delay`, 버튼이 문구 길이로 계산) 0.25초에 들어온다(원본에서 잰 길이). */
+  --animate-button-halo-icon: button-halo-icon 0.25s ease-out var(--halo-icon-delay, 0.5s) both;
+  --animate-button-halo-a: button-halo-drift 1.6s ease-in-out infinite alternate;
+  --animate-button-halo-b: button-halo-drift 2.2s ease-in-out -0.8s infinite alternate-reverse;
+  --animate-button-halo-c: button-halo-drift 1.2s ease-in-out -0.4s infinite alternate;
   --animate-select-pop: select-pop 0.32s var(--ease-out-expo) both;
   /* 툴팁 시간은 `DURATION.fast`(0.18)와 `DURATION.instant`(0.12)를 CSS에 손으로 옮긴 값이다. */
   --animate-tooltip-in: tooltip-in 0.18s var(--ease-out-expo) both;
@@ -191,6 +199,30 @@
 
   100% {
     transform: scale(1);
+  }
+}
+
+@keyframes button-halo-icon {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes button-halo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 빛 덩어리 폭의 몇 배로 옮겨 버튼 왼쪽 밖에서 오른쪽 끝까지 오간다(덩어리 폭은 버튼의 1/3~2/3). */
+@keyframes button-halo-drift {
+  from {
+    transform: translateX(-70%);
+  }
+
+  to {
+    transform: translateX(220%);
   }
 }
 

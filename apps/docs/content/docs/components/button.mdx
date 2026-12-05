@@ -77,6 +77,10 @@ export function Example() {
 
 <ComponentPreview name="button/loading" />
 
+`loader="halo"`는 글자를 가리지 않고 버튼 아래 가장자리에 밝은 빛이 오갑니다. 글자는 로딩 문구로 바꿔 넣으십시오. 글자가 바뀌면 새 글자가 왼쪽부터 한 글자씩 나타나고(투명도만), 마지막 글자가 나온 뒤에 둥근 판 안의 스피너가 들어옵니다. 버튼 폭은 부드럽게 늘고 줄어듭니다. 견적의 "견적 보기"처럼 몇 초 안에 끝나는 짧은 기다림에만 쓰고, 채운 `primary` 버튼에서만 쓰십시오(다른 변형에서는 빛이 보이지 않습니다). 감소 모션이면 빛과 글자 움직임 없이 문구만 바뀝니다. 눌러 보십시오.
+
+<ComponentPreview name="button/loading-halo" />
+
 ### 눌러도 반응 없음 (aria-disabled)
 
 `disabled`는 포커스와 포인터를 받지 않아 툴팁을 붙이거나 키보드로 이유를 알릴 수 없습니다. 이유를 보여야 한다면 `aria-disabled`를 줍니다. 모양은 `disabled`와 같고, 포커스와 마우스는 받되 클릭은 무시합니다(폼 제출도 막습니다). 이유는 화면에 글자로도 함께 보이고, 그 글자에 `id`를 줘 버튼의 `aria-describedby`로 이으십시오(툴팁의 설명은 열려 있는 동안에만 이어지고 터치에서는 열리지 않습니다).
@@ -96,7 +100,17 @@ export function Example() {
 <PropsTable
   file="packages/ui/src/button.tsx"
   name="ButtonProps"
-  include={['variant', 'size', 'display', 'radius', 'icon', 'iconMotion', 'loading', 'asChild']}
+  include={[
+    'variant',
+    'size',
+    'display',
+    'radius',
+    'icon',
+    'iconMotion',
+    'loading',
+    'loader',
+    'asChild',
+  ]}
   defaults={{
     variant: '"secondary"',
     size: '"large"',
@@ -105,6 +119,7 @@ export function Example() {
     icon: 'false',
     iconMotion: '"hover"',
     loading: 'false',
+    loader: '"dots"',
     asChild: 'false',
   }}
   descriptions={{
@@ -116,6 +131,8 @@ export function Example() {
     iconMotion:
       '버튼 안의 움직이는 아이콘이 움직이는 때입니다. hover는 마우스를 올리거나 포커스가 올 때(터치는 누를 때), mount는 버튼이 나타날 때 한 번입니다.',
     loading: '로딩 표시를 보이고 클릭을 막습니다. aria-busy가 함께 설정됩니다.',
+    loader:
+      '로딩 표시의 모양입니다. dots는 글자를 가리고 점 세 개가 깜박이고, halo는 글자를 그대로 두고 아래 가장자리에 빛이 오갑니다.',
     asChild: '버튼 대신 자식 요소에 스타일을 입혀 렌더합니다 (Radix Slot).',
   }}
 />
@@ -130,6 +147,7 @@ export function Example() {
 - `aria-disabled`는 같은 모양이지만 버튼은 포커스를 받고 낭독기에 비활성 상태로 알려지며(표현은 낭독기마다 다릅니다), 클릭은 키보드를 포함해 무시하고 누름 효과와 아이콘 움직임도 없습니다. 이유를 알릴 때 쓰고, 이유 글을 `aria-describedby`로 이어 초점이 갔을 때 바로 읽히게 하십시오. 고대비 모드에서는 회색 글자와 점선 테두리로 표시됩니다. `asChild`로 만든 링크도 같은 처리기가 붙어 이동하지 않습니다.
 - 누를 때 줄어드는 움직임은 `prefers-reduced-motion`을 켜면 사라집니다.
 - `icon` 버튼과 `asChild`로 만든 아이콘 링크에는 `aria-label`을 직접 달아야 합니다.
+- `loader="halo"`의 빛은 버튼 아래쪽 약 1/3에서만 보여 글자와 겹치지 않고, 감소 모션과 강제 색상 모드에서는 그려지지 않습니다. 빛은 `aria-hidden`입니다. 버튼 글자가 바뀌는 것은 화면 읽기에 알려지지 않으므로 `role="status"`인 숨은 줄로 "계산하고 있습니다" 같은 문장을 함께 알리십시오(예시 코드 참고). 한 글자씩 나타나는 글자는 화면 읽기에 문장 하나로 읽힙니다.
 
 ## 소스
 
