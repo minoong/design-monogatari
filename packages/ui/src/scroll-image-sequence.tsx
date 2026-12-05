@@ -57,10 +57,68 @@ export type ScrollImageSequenceProps = {
 
 const DEFAULT_SMALL_QUERY = '(max-width: 47.999rem)';
 
+/** `play`가 프레임을 기다리는 최대 시간(초). 넘으면 재생하지 않고 마지막 장면을 보인다. */
+const PLAY_WAIT_SECONDS = 3;
+/** 이 거리(화면 높이의 배수) 안에 들어온 시퀀스는 나머지 프레임도 대기열에 넣는다. */
+const NEAR_MARGIN = '300% 0px';
+/** 동시에 받는 프레임 수. 적게 둬야 대기열의 순서가 실제 도착 순서가 된다(한꺼번에 요청하면 대역폭을 나눠 쓴다). */
+const MAX_ACTIVE = 6;
+/** 굵게 → 촘촘하게 받는 간격. 앞 간격의 프레임을 먼저 받아, 다 받기 전에도 스크롤하면 가까운 프레임이 늘 있다. */
+const STRIDES = [16, 8, 4, 2] as const;
+
+type FrameJob = {
+  /** 받을 프레임. 단계(`pass`)가 낮은 것부터, 같은 단계면 앞 프레임부터 정렬돼 있다. */
+  pending: { index: number; pass: number }[];
+  /** 화면에서 떨어진 거리(px). 보이면 0, 이미 지나간 시퀀스는 한 화면만큼 더 멀게 본다. */
+  distance: () => number;
+  start: (index: number, done: () => void) => void;
+};
+
+// 페이지의 모든 시퀀스가 함께 쓰는 받기 대기열. 시퀀스마다 따로 한꺼번에 요청하면 첫 장면과 바로 아래 장면이 대역폭을
+// 나눠 써서, 느린 회선에서 첫 장면이 재생 시간 안에 오지 못하고 아래 장면도 비어 있었다(인트로 측정, 2026-12-05).
+// 고를 때마다 (단계, 화면과의 거리)가 가장 작은 프레임을 고른다. 굵은 단계가 먼저라 모든 장면이 고르게 채워지고, 같은
+// 단계면 지금 보이는 장면이 먼저다.
+const frameJobs = new Set<FrameJob>();
+let activeFrames = 0;
+
+function pumpFrames() {
+  while (activeFrames < MAX_ACTIVE) {
+    let best: FrameJob | null = null;
+    let bestPass = Infinity;
+    let bestDistance = Infinity;
+    for (const job of frameJobs) {
+      const next = job.pending[0];
+      if (!next) continue;
+      if (next.pass > bestPass) continue;
+      const distance = job.distance();
+      if (next.pass < bestPass || distance < bestDistance) {
+        best = job;
+        bestPass = next.pass;
+        bestDistance = distance;
+      }
+    }
+    const item = best?.pending.shift();
+    if (!best || !item) return;
+    activeFrames += 1;
+    best.start(item.index, () => {
+      activeFrames -= 1;
+      pumpFrames();
+    });
+  }
+}
+
+/** 프레임의 받기 단계. 처음·끝·쉬는 프레임과 16장마다 하나가 0, 그다음 8·4·2장 간격, 나머지가 4다. */
+function framePass(index: number, count: number, resting: number) {
+  if (index === 0 || index === count - 1 || index === resting) return 0;
+  const pass = STRIDES.findIndex((stride) => index % stride === 0);
+  return pass === -1 ? STRIDES.length : pass;
+}
+
 /**
  * 스크롤(또는 한 번 재생)에 맞춰 이미지 프레임을 캔버스에 그린다. 진행도는 루트의 CSS 변수 `--sequence-progress`로도 내보내므로
- * 오버레이 글자를 `calc()`로 스크롤에 묶을 수 있다(상태를 프레임마다 바꾸지 않는다). 첫 프레임만 바로 불러오고 나머지는 패널이
- * 화면 근처에 오면 불러온다. 감소 모션에서는 고정·재생 없이 `restingProgress`의 한 장면만 보인다.
+ * 오버레이 글자를 `calc()`로 스크롤에 묶을 수 있다(상태를 프레임마다 바꾸지 않는다). 프레임은 페이지의 모든 시퀀스가 함께 쓰는
+ * 대기열로 받는다: 처음에는 처음·끝·쉬는 프레임과 16장마다 하나만, 화면 3개 거리 안에 오면 나머지를 굵게 → 촘촘하게 받는다.
+ * `play`는 프레임이 다 오면 재생한다. 감소 모션에서는 고정·재생 없이 `restingProgress`의 한 장면만 보인다.
  */
 export function ScrollImageSequence({
   frames,
@@ -97,32 +155,65 @@ export function ScrollImageSequence({
       const small = smallFrames && smallFrames.length > 0 ? window.matchMedia(smallQuery) : null;
       const sources = small?.matches && smallFrames ? smallFrames : frames;
       const images: HTMLImageElement[] = sources.map(() => new Image());
-      let loadedAll = false;
+      const count = images.length;
+      const restingIndex = Math.round(frameProgress(restingProgress) * (count - 1));
+      let loadedCount = 0;
+      let queuedAll = false;
+      let onAllLoaded: (() => void) | null = null;
 
       let lastIndex = -1;
       let progress = 0;
 
-      const load = (index: number) => {
-        const image = images[index];
-        const src = sources[index];
-        if (!image || !src || image.src) return;
-        image.decoding = 'async';
-        image.addEventListener(
-          'load',
-          () => {
+      const job: FrameJob = {
+        pending: [],
+        distance: () => {
+          const rect = root.getBoundingClientRect();
+          const viewport = window.innerHeight;
+          if (rect.bottom < 0) return viewport - rect.bottom;
+          return Math.max(0, rect.top - viewport);
+        },
+        start: (index, done) => {
+          const image = images[index];
+          const src = sources[index];
+          if (!image || !src || image.src) {
+            done();
+            return;
+          }
+          image.decoding = 'async';
+          const finish = (event: Event) => {
+            image.removeEventListener('load', finish);
+            image.removeEventListener('error', finish);
+            done();
+            if (event.type !== 'load') return;
+            loadedCount += 1;
             // 지금 보여야 할 프레임이 막 도착했으면 다시 그린다.
             lastIndex = -1;
             draw(progress);
-          },
-          { once: true },
-        );
-        image.src = src;
+            if (loadedCount === count) onAllLoaded?.();
+          };
+          image.addEventListener('load', finish);
+          image.addEventListener('error', finish);
+          image.src = src;
+        },
       };
 
-      const loadAll = () => {
-        if (loadedAll) return;
-        loadedAll = true;
-        sources.forEach((_, index) => load(index));
+      /** 프레임을 대기열에 넣는다. `play`는 앞 프레임부터 차례로, `scroll`은 굵게 → 촘촘하게. */
+      const enqueue = (indexes: number[]) => {
+        const queued = new Set(job.pending.map((item) => item.index));
+        for (const index of indexes) {
+          if (queued.has(index) || images[index]?.src) continue;
+          // `play`(첫 화면)는 모든 프레임이 단계 0이라 다른 시퀀스보다 먼저 온다.
+          const pass = mode === 'play' ? 0 : framePass(index, count, restingIndex);
+          job.pending.push({ index, pass });
+        }
+        job.pending.sort((a, b) => a.pass - b.pass || a.index - b.index);
+        pumpFrames();
+      };
+
+      const enqueueAll = () => {
+        if (queuedAll) return;
+        queuedAll = true;
+        enqueue(images.map((_, index) => index));
       };
 
       function resize() {
@@ -197,17 +288,22 @@ export function ScrollImageSequence({
         draw(progress);
       }
 
-      // 첫 프레임(그리고 감소 모션에서 보일 프레임)은 바로, 나머지는 패널이 화면 1.5개 거리 안에 오면 불러온다.
-      load(0);
-      load(Math.round(frameProgress(restingProgress) * (images.length - 1)));
+      // 처음에는 받기 단계 0(처음·끝·쉬는 프레임과 16장마다 하나)만, 나머지는 패널이 화면 3개 거리 안에 오면 대기열에 넣는다.
+      // 감소 모션은 쉬는 프레임 한 장만 보이므로 나머지를 받지 않는다.
+      frameJobs.add(job);
+      enqueue(
+        images
+          .map((_, index) => index)
+          .filter((index) => framePass(index, count, restingIndex) === 0),
+      );
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       const near = new IntersectionObserver(
         (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            loadAll();
-            near.disconnect();
-          }
+          if (reduced.matches || !entries.some((entry) => entry.isIntersecting)) return;
+          enqueueAll();
+          near.disconnect();
         },
-        { rootMargin: '150% 0px' },
+        { rootMargin: NEAR_MARGIN },
       );
       near.observe(root);
 
@@ -225,16 +321,40 @@ export function ScrollImageSequence({
             paused: true,
             onUpdate: () => setProgress(state.value),
           });
+          // `ScrollTrigger.create`가 이미 지난 시작점이면 만들면서 바로 `onEnter`를 부르므로 먼저 만든다.
+          const wait = gsap
+            .delayedCall(PLAY_WAIT_SECONDS, () => {
+              onAllLoaded = null;
+              // 재생하지 않으니 남은 프레임은 필요 없다. 대기열에서 빼서 아래 장면이 대역폭을 쓰게 한다(느린 4G에서
+              // 남은 첫 장면 프레임을 계속 받느라 바로 아래 장면이 고정될 때까지 비어 있었다).
+              job.pending = [];
+              setProgress(1);
+              pumpFrames();
+            })
+            .pause();
           const trigger = ScrollTrigger.create({
             trigger: root,
             start: 'top 80%',
             once: true,
             onEnter: () => {
-              loadAll();
-              tween.play();
+              enqueueAll();
+              // 프레임이 다 오기 전에 재생하면 빈 프레임을 건너뛰며 끊겨 보인다. 다 오면 재생하고, `PLAY_WAIT_SECONDS`가
+              // 지나도 다 오지 않으면 재생하지 않고 마지막 장면(쉬는 프레임은 먼저 받는다)을 보인다.
+              if (loadedCount === count) {
+                tween.play();
+                return;
+              }
+              onAllLoaded = () => {
+                onAllLoaded = null;
+                wait.kill();
+                tween.play();
+              };
+              wait.restart(true);
             },
           });
           return () => {
+            onAllLoaded = null;
+            wait.kill();
             trigger.kill();
             tween.kill();
           };
@@ -263,7 +383,6 @@ export function ScrollImageSequence({
       });
 
       media.add('(prefers-reduced-motion: reduce)', () => {
-        loadAll();
         // 감소 모션: 한 장면만 보이고, 오버레이는 진행도 변수 없이(기본값으로) 완성된 모습이다.
         setProgress(restingProgress, false);
       });
@@ -277,6 +396,8 @@ export function ScrollImageSequence({
       return () => {
         window.removeEventListener('resize', onResize);
         near.disconnect();
+        frameJobs.delete(job);
+        job.pending = [];
         media.revert();
       };
     },

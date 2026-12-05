@@ -28,6 +28,18 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // 인트로 프레임·정지 장면(약 290장)도 이름에 해시가 없다. 기본값(`max-age=0, must-revalidate`)이면 다시 올 때마다
+        // 172장에 조건부 요청을 보냈다. 모델과 같이 하루는 묻지 않고, 그 뒤 일주일은 보여 주며 뒤에서 새로 받는다.
+        // 프레임을 다시 렌더해 같은 이름으로 올리면 이미 본 사람에게는 최대 하루 동안 예전 프레임이 보인다.
+        source: '/intro/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
     ];
   },
 };
