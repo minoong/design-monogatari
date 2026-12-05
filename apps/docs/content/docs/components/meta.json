@@ -35,6 +35,7 @@
     "presence",
     "morph",
     "tooltip",
-    "list"
+    "list",
+    "floating-nav"
   ]
 }

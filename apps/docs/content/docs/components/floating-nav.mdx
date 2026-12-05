@@ -1,0 +1,111 @@
+---
+title: FloatingNav
+description: 화면 위에 떠 있는 캡슐 헤더입니다. 내리면 본문 폭으로 좁아지며 바탕이 깔리고, 링크 위로 알약 하나가 미끄러집니다.
+---
+
+<ComponentPreview name="floating-nav/basic" />
+
+## 설치
+
+<InstallTabs name="floating-nav" />
+
+## 사용법
+
+```tsx
+import { Button } from '@/components/ui/button';
+import { FloatingNav, FloatingNavLink, FloatingNavLinks } from '@/components/ui/floating-nav';
+
+export function SiteHeader({ current }: { current?: string }) {
+  return (
+    <FloatingNav>
+      <span className="font-semibold">X5</span>
+      <FloatingNavLinks aria-label="구역 바로가기" value={current} className="hidden lg:block">
+        <FloatingNavLink value="design" href="#design">
+          디자인
+        </FloatingNavLink>
+        <FloatingNavLink value="specs" href="#specs">
+          사양
+        </FloatingNavLink>
+        <FloatingNavLink value="price" href="#price">
+          가격
+        </FloatingNavLink>
+      </FloatingNavLinks>
+      <Button size="small" radius="pill" className="ml-auto">
+        견적 시작
+      </Button>
+    </FloatingNav>
+  );
+}
+```
+
+제품 소개처럼 화면을 크게 쓰는 페이지의 위쪽 헤더로 씁니다. 맨 위에서는 바탕이 투명해 첫 장면을 가리지 않고, 내려가면 본문 폭의 캡슐이 되어 읽는 내용과 겹치지 않습니다. 기본은 `fixed`라서 문서 흐름에서 자리를 차지하지 않으므로, 첫 구역은 캡슐 높이(위 여백 포함 68px, `sm`부터 76px)만큼 위쪽을 비워 두십시오.
+
+`filled`를 넘기지 않으면 창이 `fillAt`(기본 48px)보다 내려갔을 때 저절로 좁아집니다. 지금 위치(`FloatingNavLinks`의 `value`)는 컴포넌트가 정하지 않으므로, 한 페이지 안의 구역이면 스크롤 위치로, 페이지 이동 메뉴면 현재 경로로 정해서 넘기십시오. 페이지 이동 메뉴라면 `currentType="page"`를 주고, Next.js `Link`는 `asChild`로 감쌉니다.
+
+## 예시
+
+### 맨 위와 내린 뒤
+
+위 미리보기의 세그먼트로 두 상태를 바꿔 볼 수 있습니다. 문서 안에서 보이도록 `position="static"`과 `filled`를 직접 넘겼습니다. 실제 스크롤에 따라 좁아지는 모습은 Storybook의 `떠 있는 내비` 스토리에서 볼 수 있습니다.
+
+## API 레퍼런스
+
+`FloatingNav`는 `<header>`의 모든 속성을 받습니다. `className`은 바깥 `header`에, `barClassName`은 캡슐에 붙습니다.
+
+<PropsTable
+  file="packages/ui/src/floating-nav.tsx"
+  name="FloatingNavProps"
+  include={['filled', 'fillAt', 'position', 'barClassName']}
+  defaults={{ fillAt: '48', position: '"fixed"' }}
+  descriptions={{
+    filled: '바탕을 깔고 본문 폭으로 좁힌 상태입니다. 주지 않으면 창 스크롤 위치로 정합니다.',
+    fillAt: 'filled를 주지 않을 때 좁아지는 스크롤 위치(px)입니다.',
+    position:
+      '헤더의 자리입니다. fixed는 화면 위에 뜨고, sticky는 흐름 안에서 위에 붙고, static은 흐름 그대로입니다(미리보기용).',
+    barClassName: '캡슐 안쪽 상자의 클래스입니다.',
+  }}
+/>
+
+`FloatingNavLinks`는 `<nav>`의 모든 속성을 받습니다.
+
+<PropsTable
+  file="packages/ui/src/floating-nav.tsx"
+  name="FloatingNavLinksProps"
+  include={['value', 'currentType']}
+  defaults={{ currentType: '"true"' }}
+  descriptions={{
+    value:
+      '지금 위치의 링크 value입니다. 알약이 이 링크에 놓이고 aria-current가 붙습니다. 없으면 알약은 호버와 포커스 때만 보입니다.',
+    currentType:
+      '지금 링크의 aria-current 값입니다. 한 페이지 안의 구역이면 true, 페이지 이동 메뉴면 page를 주십시오.',
+  }}
+/>
+
+`FloatingNavLink`는 `<a>`의 모든 속성을 받고 `<li>`로 감싸 렌더합니다.
+
+<PropsTable
+  file="packages/ui/src/floating-nav.tsx"
+  name="FloatingNavLinkProps"
+  include={['value', 'asChild']}
+  defaults={{ asChild: 'false' }}
+  descriptions={{
+    value: '묶음 안에서 이 링크를 가리키는 값입니다.',
+    asChild: '자식 요소(예: Next.js Link)로 렌더합니다.',
+  }}
+/>
+
+## 접근성
+
+- 바깥은 `header`, 링크 묶음은 `nav` 안의 `ul`·`li`·`a`입니다. 한 페이지에 `nav`가 여럿일 수 있으므로 `FloatingNavLinks`에는 `aria-label`로 이름을 꼭 주십시오.
+- 바깥 `header`는 `main`이나 `section` 밖, `body` 바로 아래에 두십시오. 그래야 배너 랜드마크로 읽힙니다.
+- 지금 링크에는 `aria-current`가 붙습니다(기본 `true`, 페이지 이동 메뉴면 `page`). 알약은 `aria-hidden`이라 화면 읽기에는 보이지 않습니다.
+- 키보드 초점은 링크 둘레의 2px `ring-ring`으로 보이고, 알약도 초점이 간 링크로 옮겨 갑니다. 초점이 빠지면 호버한 링크나 지금 링크로 돌아갑니다. 마우스로 누른 초점은 알약을 붙잡지 않습니다.
+- 알약(글자색을 라이트 8%, 다크 14%로 옅게 깐 판)은 바탕과의 대비가 3:1에 못 미쳐 장식일 뿐입니다. 지금 링크는 글자 아래 2px 막대(`foreground`)로 따로 보입니다. 강제 색상 모드에서는 배경이 지워지므로 알약에 `Highlight` 테두리를 둡니다.
+- `fixed`인 캡슐은 그 아래로 지나가는 초점 요소와 `#` 링크의 목적지를 가릴 수 있습니다(WCAG 2.4.11). 문서에 `scroll-padding-top`을 캡슐 아래쪽(68px, `sm`부터 76px)보다 넉넉히 주십시오.
+- 감소 모션이면 캡슐의 폭과 바탕은 전환 없이 바뀌고, 알약은 미끄러지지 않고 바로 옮겨 갑니다.
+- 바깥 `header`는 포인터를 통과시켜 캡슐 옆 여백 아래의 내용을 누를 수 있습니다.
+- 글자 대비는 캡슐 아래 내용에 따라 달라집니다. 맨 위 상태는 바탕이 없어 전적으로 아래 내용에 달렸고, 내린 상태도 바탕이 75%라 아래가 비칩니다. 밝은 구역과 어두운 구역에서 캡슐 테마를 바꿔 주십시오(헤더에 `light`/`dark` 클래스). 바탕과 글자색은 함께 전환됩니다.
+
+## 소스
+
+<RepoFile path="packages/ui/src/floating-nav.tsx" />

@@ -31,7 +31,11 @@ const FOUNDATIONS: Entry[] = [
 
 /** 사이드바 `컴포넌트` 아래 폴더와 같은 묶음이다(`.storybook/preview.tsx` storySort). */
 const GROUPS: { name: string; lead: string; items: string[] }[] = [
-  { name: '액션', lead: '누르면 일이 일어납니다.', items: ['버튼', '아이콘버튼', '복사 버튼'] },
+  {
+    name: '액션',
+    lead: '누르면 일이 일어납니다.',
+    items: ['버튼', '아이콘버튼', '복사 버튼', '떠 있는 내비'],
+  },
   {
     name: '입력',
     lead: '값을 받고 이름표와 오류를 잇습니다.',

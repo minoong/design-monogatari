@@ -83,10 +83,14 @@ body {
 }
 
 /*
- * 인트로: 위에 붙는 로컬 내비(52px) 아래로 포커스나 `#` 링크가 가려지지 않게 문서에 여백을 잡는다(WCAG 2.4.11).
+ * 인트로: 떠 있는 캡슐(아래쪽 68px, sm부터 76px) 아래로 포커스나 `#` 링크가 가려지지 않게 문서에 여백을 잡는다(WCAG 2.4.11).
  */
 html:has([data-intro-root]) {
-  scroll-padding-top: calc(3.25rem + 1rem);
+  scroll-padding-top: calc(4.25rem + 1rem);
+
+  @variant sm {
+    scroll-padding-top: calc(4.75rem + 1rem);
+  }
 }
 
 /*
