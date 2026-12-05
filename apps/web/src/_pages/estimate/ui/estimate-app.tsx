@@ -20,6 +20,7 @@ import {
 import { TextRoll } from '@repo/ui/text-roll';
 import { ToastProvider } from '@repo/ui/toast';
 import {
+  type FocusEvent,
   type UIEvent,
   useCallback,
   useEffect,
@@ -91,6 +92,13 @@ export function EstimateApp({
   const scrollRef = useRef<HTMLDivElement>(null);
   // 좁은 화면에서 차량 영역의 크기. 패널을 아래로 내리면 줄고(compact), 맨 위로 돌아오면 다시 커진다.
   const [stageCompact, setStageCompact] = useState(false);
+  // 키보드 초점이 차량 영역 안에 있으면 줄이지 않는다. 줄이면 확대·회전 버튼이 빠져서, 옵션까지 내려갔다가
+  // Shift+Tab으로 돌아온 키보드 사용자는 패널을 맨 위로 올리기 전까지 그 버튼에 갈 수 없었다(390px 측정).
+  // 이 값으로 펼쳐 둔 동안 패널 높이가 바뀌며 생기는 스크롤 이벤트가 다시 줄이지 못하게, 줄임 상태와 따로 둔다.
+  const [stageKeyboardFocus, setStageKeyboardFocus] = useState(false);
+  // 초점이 차량 영역을 떠나도 바로 줄이지 않고 다음 패널 스크롤 때 줄인다. 바로 줄이면 마우스로 옵션 카드를 누르는
+  // 사이(mousedown → blur → mouseup)에 카드가 16dvh 움직여 클릭이 빗나갈 수 있다.
+  const stageFocusLeft = useRef(false);
   // 3D 차량이 다 그려지면 채워지는 "차량 이미지 만들기" 함수. 결과 화면의 저장 버튼이 쓴다.
   const [captureImage, setCaptureImage] = useState<(() => Promise<Blob | null>) | null>(null);
   const handleCaptureChange = useCallback((capture: (() => Promise<Blob | null>) | null) => {
@@ -171,11 +179,67 @@ export function EstimateApp({
    */
   function handleScroll(event: UIEvent<HTMLDivElement>) {
     if (isSplit) return;
+    if (stageFocusLeft.current) {
+      stageFocusLeft.current = false;
+      setStageKeyboardFocus(false);
+    }
     const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
     const gain = window.innerHeight * 0.18;
     setStageCompact((compact) =>
       compact ? scrollTop > 8 : scrollTop > 64 && scrollHeight - clientHeight - gain > 96,
     );
+  }
+  /** 키보드로 차량 영역에 들어오면 펼쳐 둔다. 터치·마우스로 누른 초점(`:focus-visible`이 아님)은 지금처럼 둔다. */
+  function handleStageFocus(event: FocusEvent<HTMLDivElement>) {
+    stageFocusLeft.current = false;
+    if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+      setStageKeyboardFocus(true);
+    }
+  }
+
+  /** 떠난 것만 표시하고, 실제로 줄이는 것은 다음 패널 스크롤(`handleScroll`)이 한다. */
+  function handleStageBlur(event: FocusEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      stageFocusLeft.current = true;
+    }
+  }
+
+  /**
+   * 키보드 초점이 옵션 카드로 가면 카드와 초점 테두리 전체가 보이게 스크롤한다. 카드의 입력은 화면에 보이지 않는 1px
+   * (`sr-only`)이라 브라우저는 그 1px만 보이게 스크롤해서, 카드 아래쪽과 테두리가 가격 막대 경계에 잘렸다(390px 측정, 34px).
+   * 카드는 테두리를 그리는 가장 바깥 조상이다(OptionRow는 `label`, PackageRow는 구성 보기까지 감싼 바깥 상자).
+   * 보이는 범위는 실제 위치로 잰다: 패널이 스크롤되면 패널 안, 문서가 스크롤되는 낮은 화면(`tiny`)이면 붙어 있는 헤더 아래와
+   * 가격 막대 위 사이다. 마우스·터치로 누른 초점은 건드리지 않는다(누르는 사이에 카드가 움직이면 클릭이 빗나간다).
+   */
+  function handlePanelFocus(event: FocusEvent<HTMLDivElement>) {
+    const panel = event.currentTarget;
+    const target = event.target;
+    // 차량 영역을 떠난 키보드 초점이다. 다음 스크롤 때 차량 영역을 줄일 수 있게 한다(떠날 때 blur가 오지 않은 경우 대비).
+    stageFocusLeft.current = true;
+    if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return;
+    let card: HTMLElement | null = target.closest('label');
+    for (let node = target.parentElement; node && node !== panel; node = node.parentElement) {
+      if (getComputedStyle(node).outlineStyle !== 'none') card = node;
+    }
+    if (!card || !panel.contains(card)) return;
+
+    const RING = 8; // 초점 테두리(outline 2px + 간격 최대 4px)와 여유
+    const panelScrolls = panel.scrollHeight > panel.clientHeight;
+    const panelRect = panel.getBoundingClientRect();
+    const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+    const barTop = panel.nextElementSibling?.getBoundingClientRect().top ?? window.innerHeight;
+    const top = Math.max(headerBottom, panelScrolls ? panelRect.top : -Infinity) + RING;
+    const bottom = Math.min(barTop, panelScrolls ? panelRect.bottom : Infinity) - RING;
+    const rect = card.getBoundingClientRect();
+    const delta =
+      rect.bottom > bottom
+        ? Math.min(rect.bottom - bottom, rect.top - top)
+        : rect.top < top
+          ? rect.top - top
+          : 0;
+    if (delta === 0) return;
+    if (panelScrolls) panel.scrollBy({ top: delta });
+    else window.scrollBy({ top: delta });
   }
   usePrintLight();
   const colorLabel = CATALOG.color.find((item) => item.id === state.selection.color)!.label;
@@ -238,7 +302,11 @@ export function EstimateApp({
         />
 
         <main className="split:flex-row tiny:min-h-auto flex min-h-0 flex-1 flex-col print:block">
-          <div className="split:flex split:min-h-0 split:flex-1 split:flex-col split:overflow-hidden split:max-lg:p-3 min-w-0 shrink-0 lg:p-6 print:hidden!">
+          <div
+            className="split:flex split:min-h-0 split:flex-1 split:flex-col split:overflow-hidden split:max-lg:p-3 min-w-0 shrink-0 lg:p-6 print:hidden!"
+            onBlur={handleStageBlur}
+            onFocus={handleStageFocus}
+          >
             <VehicleStage
               caliper={state.selection.caliper}
               color={state.selection.color}
@@ -246,7 +314,7 @@ export function EstimateApp({
               interior={state.selection.interior}
               notices={state.notices}
               onCaptureChange={handleCaptureChange}
-              compact={stageCompact}
+              compact={stageCompact && !stageKeyboardFocus}
               rimFinish={state.selection.rimFinish}
               step={state.step}
               sunroof={hasSunroof(state.selection.packages)}
@@ -261,6 +329,7 @@ export function EstimateApp({
             <div
               ref={scrollRef}
               className="tiny:overflow-visible relative flex min-h-0 flex-1 scrollbar-gutter-stable flex-col overflow-y-auto overscroll-contain print:overflow-visible"
+              onFocus={handlePanelFocus}
               onScroll={handleScroll}
             >
               <div className="flex-1 p-4 lg:p-8 print:p-0">
