@@ -128,6 +128,11 @@
           "radius-pill": "9999px",
           "ease-out-expo": "cubic-bezier(0.22, 1, 0.36, 1)",
           "animate-button-loader-dot": "button-loader-dot 0.9s ease-in-out infinite",
+          "animate-button-halo-in": "button-halo-in 0.18s var(--ease-out-expo) both",
+          "animate-button-halo-icon": "button-halo-icon 0.25s ease-out var(--halo-icon-delay, 0.5s) both",
+          "animate-button-halo-a": "button-halo-drift 1.6s ease-in-out infinite alternate",
+          "animate-button-halo-b": "button-halo-drift 2.2s ease-in-out -0.8s infinite alternate-reverse",
+          "animate-button-halo-c": "button-halo-drift 1.2s ease-in-out -0.4s infinite alternate",
           "animate-select-pop": "select-pop 0.32s var(--ease-out-expo) both",
           "animate-tooltip-in": "tooltip-in 0.18s var(--ease-out-expo) both",
           "animate-tooltip-out": "tooltip-out 0.12s cubic-bezier(0.4, 0, 0.8, 0.4) both",
@@ -266,6 +271,25 @@
           },
           "100%": {
             "transform": "scale(1)"
+          }
+        },
+        "@keyframes button-halo-icon": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.88)"
+          }
+        },
+        "@keyframes button-halo-in": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes button-halo-drift": {
+          "from": {
+            "transform": "translateX(-70%)"
+          },
+          "to": {
+            "transform": "translateX(220%)"
           }
         },
         "@keyframes button-loader-dot": {

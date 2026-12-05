@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
 import { Button } from './button';
 import { ArrowRightIcon } from './icons/arrow-right';
@@ -198,6 +199,44 @@ export const 로딩: Story = {
     children: '확인',
   },
 };
+
+export const 로딩_빛: Story = {
+  name: '로딩 (빛)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`loader="halo"`는 글자를 그대로 두고(로딩 문구로 바꿔 넣습니다) 버튼 아래쪽 약 1/3에서 밝은 빛 셋이 서로 다른 주기로 오갑니다. 글자가 바뀌면 새 글자가 왼쪽부터 한 글자씩 나타나고(투명도만), 마지막 글자 뒤에 둥근 판 안의 스피너가 들어오며, 버튼 폭이 부드럽게 바뀝니다. 몇 초 안에 끝나는 짧은 기다림의 채운 버튼에 씁니다(견적의 "견적 보기"). 빛은 흰 `primary-foreground`와 `primary-on-dark`이고, 감소 모션·강제 색상 모드에서는 그리지 않습니다. 아래 버튼을 누르면 다시 볼 수 있습니다.',
+      },
+    },
+  },
+  render: () => <HaloReplay />,
+};
+
+/** 누르면 1.2초 동안 계산 중이 되었다가 돌아온다(다시 재생). */
+function HaloReplay() {
+  const [computing, setComputing] = useState(false);
+  return (
+    <Button
+      variant="primary"
+      loading={computing}
+      loader="halo"
+      onClick={() => {
+        setComputing(true);
+        window.setTimeout(() => setComputing(false), 1200);
+      }}
+    >
+      {computing ? (
+        '계산 중'
+      ) : (
+        <>
+          견적 보기
+          <ArrowRightIcon data-icon="inline-end" />
+        </>
+      )}
+    </Button>
+  );
+}
 
 export const 비활성화: Story = {
   args: {

@@ -2,11 +2,12 @@
 
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { motion, useReducedMotion } from 'motion/react';
+import { animate, type AnimationPlaybackControls, motion, useReducedMotion } from 'motion/react';
 import {
   type ButtonHTMLAttributes,
   Children,
   cloneElement,
+  type CSSProperties,
   type FocusEvent,
   forwardRef,
   Fragment,
@@ -16,6 +17,7 @@ import {
   type ReactElement,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -109,6 +111,11 @@ export type ButtonProps = {
   asChild?: boolean;
   loading?: boolean;
   /**
+   * 로딩 표시의 모양. `dots`(기본)는 글자를 가리고 점 세 개가 깜박인다. `halo`는 글자를 그대로 두고(로딩 문구로 바꿔 넣는다)
+   * 버튼 아래 가장자리에 밝은 빛이 흐른다. 계산처럼 잠깐 기다리게 하는 큰 다음 단계 버튼에 쓴다. 감소 모션이면 빛을 그리지 않는다.
+   */
+  loader?: 'dots' | 'halo';
+  /**
    * 버튼 안의 움직이는 아이콘이 움직이는 때. `hover`(기본)는 마우스를 올리거나 키보드 포커스가 올 때이고, `mount`는
    * 버튼이 화면에 나타날 때 한 번뿐이다. 다이얼로그 푸터나 안내처럼 마우스를 올릴 때마다 움직일 이유가 없는 자리에 쓴다.
    */
@@ -145,6 +152,189 @@ function withIconHover(children: ReactNode, hovered: boolean): ReactNode {
   });
 }
 
+/**
+ * `loader="halo"`의 빛. 버튼 모양으로 잘린 층에 흐린 빛 덩어리 셋이 아래 가장자리를 서로 다른 주기로 오간다.
+ * 채운 버튼(`primary`) 위에서 보이도록 바탕보다 밝은 흰 `primary-foreground`(앞)와 `primary-on-dark`를 쓴다.
+ * 층은 아래쪽 약 1/3에서만 보이도록 마스크로 잘라 글자와 겹치지 않는다(빛 위의 흰 글자는 대비가 3:1까지 떨어졌다).
+ * 감소 모션과 강제 색상 모드에서는 그리지 않는다.
+ */
+function ButtonHalo() {
+  return (
+    <span
+      aria-hidden
+      className="animate-button-halo-in pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit] mask-[linear-gradient(to_top,black_12%,transparent_34%)] motion-reduce:hidden forced-colors:hidden"
+    >
+      <span className="via-primary-foreground animate-button-halo-a absolute -bottom-3 left-0 h-6 w-1/2 rounded-full bg-linear-to-r from-transparent to-transparent opacity-90 blur-md" />
+      <span className="via-primary-on-dark animate-button-halo-b absolute -bottom-3 left-0 h-6 w-2/3 rounded-full bg-linear-to-r from-transparent to-transparent blur-md" />
+      <span className="via-primary-foreground animate-button-halo-c absolute -bottom-2 left-0 h-4 w-1/3 rounded-full bg-linear-to-r from-transparent to-transparent opacity-80 blur-sm" />
+    </span>
+  );
+}
+
+/** 원본(Cult UI Halo Button)에서 잰 글자 등장 값. 글자 하나 0.22초, 0.028초 간격(토큰 대신 잰 값을 그대로 쓴다). */
+const HALO_CHAR_SECONDS = 0.22;
+const HALO_STAGGER_SECONDS = 0.028;
+
+/**
+ * 글자가 바뀔 때 새 글자가 왼쪽부터 한 글자씩 나타난다(투명도만 0→1, 이동 없음, ease-out). 바뀌기 전 글자는 사라지는 연출 없이
+ * 바로 바뀐다. 화면 읽기에는 문장을 한 번에 준다. 처음 그릴 때는 움직이지 않는다(`animate` 거짓). 감소 모션이면 바로 보인다.
+ */
+function StaggerText({
+  text,
+  animate,
+  reduce,
+}: {
+  text: string;
+  animate: boolean;
+  reduce: boolean;
+}) {
+  const chars = Array.from(text);
+  return (
+    <span className="inline-flex">
+      <span className="sr-only">{text}</span>
+      {chars.map((char, index) => (
+        <motion.span
+          // 글자 위치와 글자로 열쇠를 삼아, 문장이 바뀌면 바뀐 글자만 새로 나타난다.
+          key={`${index}-${char}`}
+          aria-hidden
+          className="inline-block whitespace-pre"
+          initial={animate && !reduce ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{
+            delay: index * HALO_STAGGER_SECONDS,
+            duration: HALO_CHAR_SECONDS,
+            ease: 'easeOut',
+          }}
+        >
+          {char}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * 빛 로딩 동안 글자 뒤에 붙는 스피너(원본과 같은 자리·모양). 28px 둥근 판 안에 14px 스피너(옅은 원 + 1/4 원호)가 1초에 한 바퀴 돈다.
+ * 판과 스피너는 글자가 한 글자씩 다 나온 뒤(`delay`, 마지막 글자가 끝나는 때) 0.25초에 걸쳐 투명도와 크기(0.88→1)로 들어온다.
+ * 자리는 처음부터 잡혀 있어 폭은 한 번만 바뀐다. 원본은 스피너가 처음부터 있지만 어두운 판 위의 회색이라 거의 보이지 않고 판이 글자 뒤에
+ * 들어와서, 보는 사람에게는 글자 → 아이콘 순서로 보인다. 흰 스피너는 바로 보이므로 통째로 미룬다. 감소 모션이면 돌지 않고 바로 보인다.
+ * `data-icon="inline-end"`라서 평소 글자 뒤 화살표와 같은 오른쪽 여백을 쓴다(로딩에 들어갈 때 여백이 바뀌지 않는다).
+ */
+function HaloSpinner({ delay }: { delay: number }) {
+  return (
+    <span
+      aria-hidden
+      data-icon="inline-end"
+      className="animate-button-halo-icon relative inline-flex size-7 shrink-0 items-center justify-center motion-reduce:animate-none"
+      style={{ '--halo-icon-delay': `${delay}s` } as CSSProperties}
+    >
+      <span className="bg-primary-foreground/15 ring-primary-foreground/20 absolute inset-0 rounded-full ring-1 ring-inset" />
+      <svg
+        className="relative size-3.5 animate-spin motion-reduce:animate-none"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={3}
+        strokeLinecap="round"
+      >
+        <circle cx="12" cy="12" r="9" opacity={0.22} />
+        <circle cx="12" cy="12" r="9" strokeDasharray="14 42" />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * `loader="halo"` 버튼의 글자 상자. 글자가 바뀌어 안쪽 폭이 달라지면 바깥 폭을 바뀌기 전 폭에서 새 폭으로 `SPRING.settle`로 잇는다
+ * (원본은 약 0.19초에 95%, 0.5%만 넘친다). 렌더마다 레이아웃 효과에서 직접 재서 시작 폭을 놓치지 않는다. 글꼴이 늦게 와서 바뀌는 폭은
+ * 움직이지 않고 맞춘다. 문자열 자식은 `StaggerText`로 그리고, 로딩 중이면 글자 뒤에 `HaloSpinner`를 붙인다.
+ */
+function HaloLabel({ children, loading }: { children: ReactNode; loading: boolean }) {
+  const reduce = useReducedMotion() ?? false;
+  const outer = useRef<HTMLSpanElement>(null);
+  const inner = useRef<HTMLSpanElement>(null);
+  const shown = useRef<number | undefined>(undefined);
+  const running = useRef<AnimationPlaybackControls | null>(null);
+  // 처음 폭을 잰 뒤부터 글자 바뀜을 움직인다(첫 화면의 글자는 가만히 있다).
+  const [settled, setSettled] = useState(false);
+
+  useLayoutEffect(() => {
+    const box = outer.current;
+    const content = inner.current;
+    if (!box || !content) return;
+    const to = content.offsetWidth;
+    const from = shown.current;
+    shown.current = to;
+    // 폭이 그대로인 렌더(예: 애니메이션 도중 호버가 바뀜)는 아무것도 쓰지 않는다. 여기서 최종 폭을 쓰면 진행 중인 애니메이션 위로
+    // 한 프레임 동안 최종 폭이 보였다(로딩에서 돌아올 때 120 → 125 → 120.3).
+    if (from !== undefined && Math.abs(from - to) < 0.5) return;
+    if (from === undefined || reduce) {
+      running.current?.stop();
+      box.style.width = `${to}px`;
+      return;
+    }
+    running.current?.stop();
+    running.current = animate(
+      box,
+      { width: [box.getBoundingClientRect().width, to] },
+      SPRING.settle,
+    );
+  });
+
+  useEffect(() => {
+    const box = outer.current;
+    const content = inner.current;
+    if (!box || !content) return;
+    const observer = new ResizeObserver(() => {
+      setSettled(true);
+      const width = content.offsetWidth;
+      if (shown.current !== undefined && Math.abs(shown.current - width) >= 0.5) {
+        shown.current = width;
+        box.style.width = `${width}px`;
+      }
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  // 아이콘은 마지막 글자가 다 나온 뒤에 들어온다(글자 수 × 간격 + 글자 하나의 시간). 문구 길이가 달라도 늘 글자 뒤다.
+  const letters = flattenButtonChildren(children).reduce<number>(
+    (count, child) =>
+      typeof child === 'string' || typeof child === 'number'
+        ? count + Array.from(String(child)).length
+        : count,
+    0,
+  );
+  const iconDelay = Math.max(0, letters - 1) * HALO_STAGGER_SECONDS + HALO_CHAR_SECONDS;
+
+  return (
+    // 버튼의 `gap`을 두 겹을 거쳐 글자와 스피너 사이까지 물려준다(한 겹만 이으면 간격이 0이었다).
+    <span
+      ref={outer}
+      className="relative z-10 inline-flex justify-center gap-[inherit] overflow-hidden"
+    >
+      <span
+        ref={inner}
+        className="inline-flex shrink-0 items-center justify-center gap-[inherit] whitespace-nowrap"
+      >
+        {flattenButtonChildren(children).map((child, index) =>
+          typeof child === 'string' || typeof child === 'number' ? (
+            <StaggerText
+              key={`text-${index}-${String(child)}`}
+              text={String(child)}
+              animate={settled}
+              reduce={reduce}
+            />
+          ) : (
+            child
+          ),
+        )}
+        {loading ? <HaloSpinner delay={iconDelay} /> : null}
+      </span>
+    </span>
+  );
+}
+
 function ButtonLoader() {
   return (
     <span className="absolute inset-0 z-10 flex items-center justify-center gap-1" aria-hidden>
@@ -165,6 +355,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     display,
     icon = false,
     iconMotion = 'hover',
+    loader = 'dots',
     loading = false,
     onBlur,
     onClick,
@@ -298,16 +489,26 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >
-      <span
-        className={
-          loading ? 'invisible inline-flex items-center justify-center gap-[inherit]' : 'contents'
-        }
-      >
-        {withIconHover(
-          children,
-          iconMotion === 'mount' ? intro : (hovered || focusVisible) && !notActionable,
-        )}
-      </span>
+      {loading && loader === 'halo' ? <ButtonHalo /> : null}
+      {loader === 'halo' ? (
+        <HaloLabel loading={loading}>
+          {withIconHover(
+            children,
+            iconMotion === 'mount' ? intro : (hovered || focusVisible) && !notActionable,
+          )}
+        </HaloLabel>
+      ) : (
+        <span
+          className={
+            loading ? 'invisible inline-flex items-center justify-center gap-[inherit]' : 'contents'
+          }
+        >
+          {withIconHover(
+            children,
+            iconMotion === 'mount' ? intro : (hovered || focusVisible) && !notActionable,
+          )}
+        </span>
+      )}
       {canPress ? (
         <motion.span
           aria-hidden
@@ -319,7 +520,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           variants={isSolidPress ? SOLID_DIMMER : GHOST_DIMMER}
         />
       ) : null}
-      {loading ? <ButtonLoader /> : null}
+      {loading && loader === 'dots' ? <ButtonLoader /> : null}
     </motion.button>
   );
 });
