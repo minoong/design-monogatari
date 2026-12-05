@@ -891,6 +891,25 @@
           "target": "@ui/list.tsx"
         }
       ]
+    },
+    {
+      "name": "floating-nav",
+      "type": "registry:ui",
+      "title": "FloatingNav",
+      "description": "Floating capsule header that narrows to the content width with a translucent fill once scrolled, plus section links with a single sliding pill.",
+      "dependencies": ["@radix-ui/react-slot", "clsx", "motion", "tailwind-merge"],
+      "registryDependencies": [
+        "minoong/design-monogatari/cn",
+        "minoong/design-monogatari/theme",
+        "minoong/design-monogatari/motion"
+      ],
+      "files": [
+        {
+          "path": "registry/design-monogatari/floating-nav.tsx",
+          "type": "registry:ui",
+          "target": "@ui/floating-nav.tsx"
+        }
+      ]
     }
   ]
 }
