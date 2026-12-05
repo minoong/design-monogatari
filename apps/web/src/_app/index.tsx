@@ -2,23 +2,26 @@ import './styles/globals.css';
 
 import { TooltipProvider } from '@repo/ui/tooltip';
 import type { Metadata } from 'next';
-import localFont from 'next/font/local';
 
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/shared/config/site';
+
+import { geistMono, geistSans } from './fonts';
 import { ThemeProvider } from './ui/theme-provider';
 
-const geistSans = localFont({
-  src: './fonts/GeistVF.woff',
-  variable: '--font-geist-sans',
-});
-const geistMono = localFont({
-  src: './fonts/GeistMonoVF.woff',
-  variable: '--font-geist-mono',
-});
-
+// 공유 이미지(`app/opengraph-image.jpg`)와 아이콘(`app/icon.svg`, `app/apple-icon.png`)은 파일 규칙으로 붙는다.
 export const metadata: Metadata = {
-  title: 'X5 견적 (비공식 포트폴리오)',
-  description:
-    '단계별로 고르면 규칙과 가격이 바로 반영되는 가상의 X5 견적입니다. BMW와 무관합니다.',
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: 'website',
+    locale: 'ko_KR',
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({

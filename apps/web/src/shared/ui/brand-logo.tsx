@@ -25,7 +25,7 @@ export function BrandMark({ active, className }: { active?: boolean; className?:
 }
 
 /**
- * 마크와 이름을 묶은 홈(`/`) 링크. 머리 제목(`h1`) 안에 두므로 접근 이름은 보이는 이름 그대로 둔다.
+ * 마크와 이름을 묶은 홈(`/`) 링크. 견적 헤더에서는 머리 제목(`h1`) 안에, 안내 화면(`FallbackScreen`)에서는 제목 밖에 둔다. 어느 쪽이든 접근 이름은 보이는 이름 그대로다.
  * 마우스를 올리거나 키보드로 초점이 오면 마크가 한 번 다시 그려진다(Button 안 아이콘과 같은 규칙).
  */
 export function BrandLogo({ label, className }: { label: string; className?: string }) {
