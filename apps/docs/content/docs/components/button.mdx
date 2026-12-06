@@ -71,6 +71,12 @@ export function Example() {
 
 <ComponentPreview name="button/icon-motion" />
 
+### 빛 훑기
+
+`sheen`을 주면 채운 버튼 위를 흰빛 띠가 한 번 훑습니다. `hover`는 마우스를 올릴 때(0.7초), `enter`는 처음 나타날 때도 한 번(1.1초 뒤, 0.8초) 훑습니다. 여러 버튼이면 `[--sheen-delay:1.3s]`처럼 시작을 늦춰 차례로 훑게 하십시오. 뒤의 화살표는 마우스를 올리면 4px 앞으로 밀립니다. 반복하지 않고 감소 모션이면 없습니다. 첫 화면의 주요 행동 버튼 몇 개에만 쓰고, `primary` 버튼에서만 쓰십시오. 마우스를 올려 보십시오.
+
+<ComponentPreview name="button/sheen" />
+
 ### 로딩
 
 `loading`을 켜면 글자 대신 점 세 개가 움직이고, 클릭은 무시됩니다. 버튼 크기는 그대로 유지됩니다.
@@ -107,6 +113,7 @@ export function Example() {
     'radius',
     'icon',
     'iconMotion',
+    'sheen',
     'loading',
     'loader',
     'asChild',
@@ -131,6 +138,8 @@ export function Example() {
     iconMotion:
       '버튼 안의 움직이는 아이콘이 움직이는 때입니다. hover는 마우스를 올리거나 포커스가 올 때(터치는 누를 때), mount는 버튼이 나타날 때 한 번입니다.',
     loading: '로딩 표시를 보이고 클릭을 막습니다. aria-busy가 함께 설정됩니다.',
+    sheen:
+      '흰빛 띠가 한 번 훑습니다. hover는 마우스를 올릴 때, enter는 처음 나타날 때도 한 번입니다. primary 버튼에만 씁니다.',
     loader:
       '로딩 표시의 모양입니다. dots는 글자를 가리고 점 세 개가 깜박이고, halo는 글자를 그대로 두고 아래 가장자리에 빛이 오갑니다.',
     asChild: '버튼 대신 자식 요소에 스타일을 입혀 렌더합니다 (Radix Slot).',

@@ -238,6 +238,32 @@ function HaloReplay() {
   );
 }
 
+export const 빛_훑기: Story = {
+  name: '빛 훑기 (sheen)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`sheen`은 채운 버튼 위를 흰빛 띠가 한 번 훑습니다. `hover`는 마우스를 올릴 때, `enter`는 처음 나타날 때도 한 번(1.1초 뒤) 훑습니다. 뒤의 화살표는 마우스를 올리면 4px 앞으로 밀립니다. 반복하지 않고, 감소 모션이면 없습니다. 첫 화면의 주요 행동 버튼에만 씁니다(인트로의 견적 시작). 아래 버튼에 마우스를 올려 보십시오.',
+      },
+    },
+  },
+  render: () => (
+    <StoryReplay>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="primary" radius="pill" size="xlarge" sheen="enter">
+          견적 시작하기
+          <ArrowRightIcon data-icon="inline-end" />
+        </Button>
+        <Button variant="primary" radius="pill" sheen="hover">
+          지금 사양으로 견적 시작하기
+          <ArrowRightIcon data-icon="inline-end" />
+        </Button>
+      </div>
+    </StoryReplay>
+  ),
+};
+
 export const 비활성화: Story = {
   args: {
     disabled: true,

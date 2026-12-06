@@ -120,11 +120,31 @@ export type ButtonProps = {
    * 버튼이 화면에 나타날 때 한 번뿐이다. 다이얼로그 푸터나 안내처럼 마우스를 올릴 때마다 움직일 이유가 없는 자리에 쓴다.
    */
   iconMotion?: 'hover' | 'mount';
+  /**
+   * 채운 버튼(`primary`) 위를 흰빛 띠가 한 번 훑는다. `hover`는 마우스를 올릴 때(0.7초), `enter`는 그에 더해 처음 나타날 때 한 번
+   * (0.8초 ease-in-out, 기본 1.1초 뒤: 첫 화면의 글자가 다 올라온 다음. 여럿이면 `[--sheen-delay:…]`로 차례를 둔다). 뒤의 아이콘(`data-icon="inline-end"`)은 마우스를 올리면 4px 앞으로 밀린다.
+   * 상태가 바뀔 때만 움직이고 반복하지 않는다. 감소 모션이면 없다. 첫 화면의 주요 행동 버튼에만 쓴다.
+   */
+  sheen?: 'hover' | 'enter';
 } & ButtonVariantProps &
   Omit<
     ButtonHTMLAttributes<HTMLButtonElement>,
     'onAnimationStart' | 'onAnimationEnd' | 'onDrag' | 'onDragStart' | 'onDragEnd'
   >;
+
+/**
+ * `sheen`: 버튼 안에서 흰빛 띠(`primary-foreground` 50%, 105°, 35~65% 구간)가 왼쪽 밖에서 오른쪽 밖으로 지나간다. 호버는 전환(`transition`)이라
+ * 마우스를 떼면 전환 없이 제자리(왼쪽 밖, 보이지 않음)로 돌아가 거꾸로 훑지 않는다. 처음 한 번은 애니메이션(`animate-button-sheen`)이고
+ * 끝난 뒤 값을 붙들지 않아 호버 전환과 겹치지 않는다. 모두 CSS라서 `asChild`(링크)에서도 같다.
+ */
+const SHEEN_CLASSES = cn(
+  'overflow-hidden',
+  'after:pointer-events-none after:absolute after:inset-0 after:-translate-x-full after:content-[""]',
+  'after:via-primary-foreground/50 after:bg-linear-105 after:from-transparent after:from-35% after:to-transparent after:to-65%',
+  'motion-safe:hover:after:translate-x-full motion-safe:hover:after:transition-transform motion-safe:hover:after:duration-700 motion-safe:hover:after:ease-out',
+  'motion-reduce:after:hidden forced-colors:after:hidden',
+  '**:data-[icon=inline-end]:transition-transform **:data-[icon=inline-end]:duration-200 motion-safe:hover:**:data-[icon=inline-end]:translate-x-1',
+);
 
 function flattenButtonChildren(children: ReactNode): ReactNode[] {
   return Children.toArray(children).flatMap((child) => {
@@ -355,6 +375,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     display,
     icon = false,
     iconMotion = 'hover',
+    sheen,
     loader = 'dots',
     loading = false,
     onBlur,
@@ -399,6 +420,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       radius,
       icon,
     }),
+    sheen ? SHEEN_CLASSES : null,
+    sheen === 'enter' ? 'motion-safe:after:animate-button-sheen' : null,
     className,
   );
   // `aria-disabled`는 `disabled`와 달리 포커스와 포인터를 받는다(툴팁으로 이유를 알려 줄 수 있다). 모양은 비활성과 같고
