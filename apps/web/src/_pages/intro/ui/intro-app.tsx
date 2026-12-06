@@ -9,7 +9,14 @@ import { ScrollImageSequence } from '@repo/ui/scroll-image-sequence';
 import { vehicleById } from '@repo/vehicle-3d/vehicles';
 import { INSIDE_VIEW_NOTE_APPROX } from '@repo/vehicle-3d/views';
 import Link from 'next/link';
-import { type CSSProperties, useLayoutEffect, useMemo, useState } from 'react';
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import {
   calculateQuote,
@@ -91,6 +98,60 @@ const ROLL_SLOTS = ['color', 'wheel', 'interior'] as const;
 type RollSlot = (typeof ROLL_SLOTS)[number];
 
 /** 첫 화면 글자는 자바스크립트 없이 CSS로 한 번 올라온다(`intro-rise`). 순서가 클수록 150ms씩 늦다. */
+/** 히어로 시작가가 굴러 올라가기 시작하는 때(ms). 가격·버튼 줄(`intro-rise` 2번째, 0.55초 시작 0.9초)이 거의 다 올라온 뒤다. */
+const HERO_PRICE_ROLL_MS = 1000;
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+function subscribeReducedMotion(onChange: () => void) {
+  const media = window.matchMedia(REDUCED_MOTION);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+/**
+ * 히어로의 시작가. 줄이 올라온 뒤 ₩00,000,000에서 목표 금액까지 자리마다 굴러 올라간다(`AnimatedAmount`, 견적 화면 금액과 같다).
+ * 시작 값을 최종 금액과 같은 자리 수로 보여(`minimumIntegerDigits`) 주행거리계처럼 각 자리가 제 숫자로 구른다.
+ * 칸은 처음부터 최종 금액 폭으로 잡아 두어(보이지 않는 글자를 같은 칸에 겹침) 구르는 동안 알약과 버튼이 움직이지 않는다.
+ * 굴러가는 숫자는 장식이라 화면 읽기에서 숨기고, 실제 금액은 숨은 글자로 처음부터 준다(첫 HTML에도 있다). 감소 모션이면 바로 보인다.
+ */
+function HeroPrice({ value }: { value: number }) {
+  const reduced = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  );
+  const [rolled, setRolled] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRolled(true), HERO_PRICE_ROLL_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <span className="text-sm">
+      <span className="sr-only">{formatWon(value)}</span>
+      <span aria-hidden className="inline-grid font-semibold tabular-nums">
+        <span className="invisible col-start-1 row-start-1">{formatWon(value)}</span>
+        <AnimatedAmount
+          className="col-start-1 row-start-1"
+          value={reduced || rolled ? value : 0}
+          animate={!reduced}
+          prefix="₩"
+          // 시작 값도 최종 금액과 같은 자리 수로 보인다(₩00,000,000). ₩0으로 시작하면 넓게 잡아 둔 칸에 빈자리가 생겼다.
+          format={{
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+            minimumIntegerDigits: String(Math.round(value)).length,
+          }}
+          reserveWidth={false}
+        />
+      </span>
+      부터
+    </span>
+  );
+}
+
 function rise(order: number): CSSProperties {
   return { '--rise-i': order } as CSSProperties;
 }
@@ -267,11 +328,16 @@ export function IntroApp() {
                 className="intro-rise border-border bg-background/70 flex items-center gap-4 rounded-full border py-2 pr-2 pl-5 backdrop-blur-xl"
                 style={rise(2)}
               >
-                <span className="text-sm">
-                  <span className="font-semibold tabular-nums">{formatWon(CATALOG.basePrice)}</span>
-                  부터
-                </span>
-                <Button asChild radius="pill" variant="primary" size="xlarge" sheen="enter">
+                <HeroPrice value={CATALOG.basePrice} />
+                <Button
+                  asChild
+                  radius="pill"
+                  variant="primary"
+                  size="xlarge"
+                  sheen="enter"
+                  // 시작가가 굴러 올라가 멈출 즈음 빛이 훑는다(금액과 빛이 한꺼번에 움직이지 않게).
+                  className="[--sheen-delay:1.6s]"
+                >
                   <Link href={startHref}>
                     견적 시작하기
                     <ArrowRightIcon data-icon="inline-end" />
