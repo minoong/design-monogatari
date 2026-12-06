@@ -53,6 +53,8 @@ export type ScrollImageSequenceProps = {
   overlay?: 'card' | 'none';
   children?: ReactNode;
   className?: string;
+  /** 캔버스에 붙일 클래스(예: 마우스 패럴렉스 층으로 움직일 때). */
+  canvasClassName?: string;
 };
 
 const DEFAULT_SMALL_QUERY = '(max-width: 47.999rem)';
@@ -137,6 +139,7 @@ export function ScrollImageSequence({
   overlay = 'card',
   children,
   className,
+  canvasClassName,
 }: ScrollImageSequenceProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -449,7 +452,11 @@ export function ScrollImageSequence({
         )}
         style={{ height: scroll ? `calc(100svh - ${pinOffset}px)` : '100svh' }}
       >
-        <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full" />
+        <canvas
+          ref={canvasRef}
+          aria-hidden
+          className={cn('absolute inset-0 size-full', canvasClassName)}
+        />
         {alt ? <p className="sr-only">{alt}</p> : null}
         {children && overlay === 'card' ? (
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end p-6 pb-12 sm:p-10">

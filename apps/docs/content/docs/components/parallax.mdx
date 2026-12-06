@@ -1,0 +1,80 @@
+---
+title: Parallax
+description: 마우스 위치에 따라 안의 층이 서로 다른 거리만큼 커서를 따라 움직여 깊이를 만듭니다.
+---
+
+<ComponentPreview name="parallax/basic" />
+
+## 설치
+
+<InstallTabs name="parallax" />
+
+## 사용법
+
+```tsx
+import { Parallax, ParallaxLayer } from '@/components/ui/parallax';
+
+export function Hero() {
+  return (
+    <Parallax asChild>
+      <section className="relative overflow-hidden">
+        <ParallaxLayer depth={12} aria-hidden className="absolute inset-0" />
+        <ParallaxLayer asChild depth={36}>
+          <img src="/car.webp" alt="X5 옆모습" />
+        </ParallaxLayer>
+        <ParallaxLayer asChild depth={12}>
+          <h1>고르는 대로 계산됩니다.</h1>
+        </ParallaxLayer>
+      </section>
+    </Parallax>
+  );
+}
+```
+
+첫 화면처럼 넓은 영역에서 배경, 주인공 그림, 제목을 다른 깊이로 움직여 입체감을 줄 때 씁니다. `depth`는 커서가 영역 끝에 있을 때 움직이는 거리의 두 배(px)입니다(가운데 기준 ±절반). 뒤 배경은 12, 주인공은 36~40, 앞 이름표는 56 정도가 어울립니다. 층은 커서와 같은 방향으로 움직입니다.
+
+이미 배치된 요소는 `asChild`로 감싸지 않고 층으로 만들 수 있습니다. 클래스만 받는 안쪽 요소(예: `ScrollImageSequence`의 `canvasClassName`)에는 `parallaxLayerClass`와 깊이 클래스 `[--parallax-depth:40]`을 함께 주십시오. 층은 CSS `transform`으로 움직이므로 CSS `translate` 속성을 쓰는 스크롤 연출과는 함께 써도 서로 덮어쓰지 않습니다. 같은 요소에 GSAP이나 Motion으로 `transform`을 움직이는 연출이 있으면 층을 한 겹 바깥에 두십시오.
+
+영역에는 `overflow-clip`(또는 `overflow-hidden`)을 주십시오. 층이 영역 밖으로 밀려나면 가로 스크롤이 생길 수 있습니다.
+
+버튼처럼 누르는 대상은 층에 넣지 마십시오. 누르려는 순간 움직입니다.
+
+## API 레퍼런스
+
+`Parallax`는 `<div>`의 모든 속성을 받습니다.
+
+<PropsTable
+  file="packages/ui/src/parallax.tsx"
+  name="ParallaxProps"
+  include={['asChild', 'disabled']}
+  defaults={{ asChild: 'false', disabled: 'false' }}
+  descriptions={{
+    asChild: '자식 요소(예: section)로 렌더합니다.',
+    disabled: '커서에 반응하지 않습니다. 층은 제자리에 있습니다.',
+  }}
+/>
+
+`ParallaxLayer`는 `<div>`의 모든 속성을 받습니다.
+
+<PropsTable
+  file="packages/ui/src/parallax.tsx"
+  name="ParallaxLayerProps"
+  include={['depth', 'asChild']}
+  defaults={{ asChild: 'false' }}
+  descriptions={{
+    depth:
+      '커서를 따라 움직이는 거리(px)입니다. 영역 끝에서 이 값의 절반만큼 움직입니다. 클수록 앞에 있는 것처럼 보입니다.',
+    asChild: '자식 요소로 렌더합니다(이미 배치된 요소를 감싸지 않고 층으로 만듭니다).',
+  }}
+/>
+
+## 접근성
+
+- 움직임은 장식이고 정보나 조작을 담지 않습니다. 층에 버튼이나 링크를 넣지 마십시오.
+- `prefers-reduced-motion`이면 움직이지 않고(보는 도중 설정을 바꿔도 바로 멈춥니다), 터치로 누를 때도 움직이지 않습니다. 마우스가 영역을 벗어나면 가운데로 돌아옵니다.
+- 커서를 따라 움직이는 연출은 화면을 크게 쓰는 첫 화면에만 쓰고, 입력하거나 고르는 화면에는 쓰지 마십시오.
+- 키보드만 쓰는 사용자에게는 움직임이 없고, 그래서 빠지는 정보도 없습니다.
+
+## 소스
+
+<RepoFile path="packages/ui/src/parallax.tsx" />

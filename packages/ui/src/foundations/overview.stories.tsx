@@ -70,7 +70,7 @@ const GROUPS: { name: string; lead: string; items: string[] }[] = [
   {
     name: '모션',
     lead: '나타나고 바뀌는 순간을 다룹니다.',
-    items: ['등장 (Presence)', '변형 (Morph)', '리빌', '글자 롤', '스크롤시퀀스'],
+    items: ['등장 (Presence)', '변형 (Morph)', '리빌', '글자 롤', '스크롤시퀀스', '패럴렉스'],
   },
 ];
 
