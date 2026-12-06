@@ -1,12 +1,13 @@
 'use client';
 
-import { AnimatedAmount } from '@repo/ui/animated-amount';
 import { Button } from '@repo/ui/button';
 import { FloatingNav, FloatingNavLink, FloatingNavLinks } from '@repo/ui/floating-nav';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { BrandLogo } from '@/shared/ui/brand-logo';
+
+import { RollingAmount } from './rolling-amount';
 
 /** 캡슐의 세로 가운데(위에서 이 높이)에 놓인 구역의 테마를 읽는다. 밝은 구역은 `data-nav-theme="light"`를 단다. */
 const PROBE_Y = 40;
@@ -74,7 +75,8 @@ export function IntroNav({ total, startHref }: { total: number; startHref: strin
         {/* 지금 사양의 총액. 숫자는 화면용이고, 읽어 주는 상태 영역은 `IntroApp`에 있다. */}
         <span aria-hidden className="flex items-baseline gap-2">
           <span className="text-muted-foreground hidden text-xs sm:inline">총 예상 금액</span>
-          <AnimatedAmount value={total} prefix="₩" className="text-sm font-semibold" />
+          {/* 히어로 시작가(1.0초)보다 0.2초 늦게 ₩0부터 굴러 오른다. 오른쪽 버튼은 그대로이고 금액이 왼쪽으로 넓어진다. */}
+          <RollingAmount value={total} delayMs={1200} className="text-sm font-semibold" />
         </span>
         <Button
           asChild
