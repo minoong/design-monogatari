@@ -48,6 +48,14 @@ const VEHICLE = vehicleById('x5-web');
  */
 const LIGHT_SCOPE = 'light';
 
+/**
+ * 구성기·내장 색의 정지 장면을 좁은 화면에서 캡슐 바로 아래(68px, sm부터 76px)에 고정한다. 바탕을 섹션 여백(24px)만큼 좌우로 넓히고
+ * 위 12px도 칠해서, 뒤로 지나가는 선택 카드(파란 테두리·초점 링)가 사진 옆과 캡슐 아래 틈으로 비치지 않게 한다(모바일에서 보였다).
+ * 넓은 화면은 사진이 옆 칸에 따로 서 있어 겹치지 않으므로 여백 없이 96px에 고정한다.
+ */
+const STILL_STICKY =
+  'bg-background sticky top-17 z-20 -mx-6 px-6 pt-3 sm:top-19 lg:top-24 lg:mx-0 lg:px-0 lg:pt-0';
+
 const COLOR_IDS = CATALOG.color.map((item) => item.id as string);
 const WHEEL_IDS = CATALOG.wheel.map((item) => item.id as string);
 const INTERIOR_IDS = CATALOG.interior.map((item) => item.id as string);
@@ -341,7 +349,7 @@ export function IntroApp() {
             />
             <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
               <StillStack
-                className="bg-background sticky top-20 z-20 lg:top-24"
+                className={STILL_STICKY}
                 layers={EXTERIOR_LAYERS}
                 active={`${selection.color}-${selection.wheel}`}
                 crop
@@ -391,7 +399,7 @@ export function IntroApp() {
               layers={INTERIOR_LAYERS}
               active={selection.interior}
               alt={`선택한 내장 색: ${labelOf('interior', selection.interior)}`}
-              className="bg-background sticky top-20 z-20 lg:top-24"
+              className={STILL_STICKY}
             />
             <ConfiguratorPanel
               label="내장 색상"
