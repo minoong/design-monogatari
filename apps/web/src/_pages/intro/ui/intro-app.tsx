@@ -39,6 +39,7 @@ import {
   IntroNoticeSlot,
   IntroPrice,
 } from './intro-sections';
+import { RollingAmount } from './rolling-amount';
 
 const VEHICLE = vehicleById('x5-web');
 
@@ -91,6 +92,23 @@ const ROLL_SLOTS = ['color', 'wheel', 'interior'] as const;
 type RollSlot = (typeof ROLL_SLOTS)[number];
 
 /** 첫 화면 글자는 자바스크립트 없이 CSS로 한 번 올라온다(`intro-rise`). 순서가 클수록 150ms씩 늦다. */
+/** 히어로 시작가가 굴러 올라가기 시작하는 때(ms). 가격·버튼 줄(`intro-rise` 2번째, 0.55초 시작 0.9초)이 거의 다 올라온 뒤다. */
+const HERO_PRICE_ROLL_MS = 1000;
+
+/**
+ * 히어로의 시작가. 줄이 올라온 뒤 ₩0에서 목표 금액까지 자릿수가 늘어나며 굴러 오른다(`RollingAmount`). 실제 금액은 숨은 글자로
+ * 처음부터 준다(첫 HTML에도 있다).
+ */
+function HeroPrice({ value }: { value: number }) {
+  return (
+    <span className="text-sm">
+      <span className="sr-only">{formatWon(value)}</span>
+      <RollingAmount value={value} delayMs={HERO_PRICE_ROLL_MS} className="font-semibold" />
+      부터
+    </span>
+  );
+}
+
 function rise(order: number): CSSProperties {
   return { '--rise-i': order } as CSSProperties;
 }
@@ -267,11 +285,16 @@ export function IntroApp() {
                 className="intro-rise border-border bg-background/70 flex items-center gap-4 rounded-full border py-2 pr-2 pl-5 backdrop-blur-xl"
                 style={rise(2)}
               >
-                <span className="text-sm">
-                  <span className="font-semibold tabular-nums">{formatWon(CATALOG.basePrice)}</span>
-                  부터
-                </span>
-                <Button asChild radius="pill" variant="primary" size="xlarge" sheen="enter">
+                <HeroPrice value={CATALOG.basePrice} />
+                <Button
+                  asChild
+                  radius="pill"
+                  variant="primary"
+                  size="xlarge"
+                  sheen="enter"
+                  // 시작가가 굴러 올라가 멈출 즈음 빛이 훑는다(금액과 빛이 한꺼번에 움직이지 않게).
+                  className="[--sheen-delay:1.6s]"
+                >
                   <Link href={startHref}>
                     견적 시작하기
                     <ArrowRightIcon data-icon="inline-end" />
@@ -439,7 +462,8 @@ export function IntroApp() {
               </Reveal>
               <Reveal distance={30}>
                 <p aria-hidden className="m-0 text-5xl font-semibold tracking-tight sm:text-7xl">
-                  <AnimatedAmount value={quote.total} prefix="₩" />
+                  {/* 화면에 들어오면 ₩0부터 굴러 오른다. 오른쪽에 붙는 글자가 없어 폭은 최종 금액으로 잡아 둔다. */}
+                  <AnimatedAmount value={quote.total} prefix="₩" inView />
                 </p>
               </Reveal>
               <Reveal distance={30}>
