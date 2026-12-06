@@ -3,6 +3,7 @@
 import { AnimatedAmount } from '@repo/ui/animated-amount';
 import { Button } from '@repo/ui/button';
 import { cn } from '@repo/ui/cn';
+import { ArrowRightIcon } from '@repo/ui/icons/arrow-right';
 import { Reveal, RevealGroup } from '@repo/ui/reveal';
 import { ScrollImageSequence } from '@repo/ui/scroll-image-sequence';
 import { vehicleById } from '@repo/vehicle-3d/vehicles';
@@ -262,8 +263,11 @@ export function IntroApp() {
                   <span className="font-semibold tabular-nums">{formatWon(CATALOG.basePrice)}</span>
                   부터
                 </span>
-                <Button asChild radius="pill">
-                  <Link href={startHref}>견적 시작하기</Link>
+                <Button asChild radius="pill" variant="primary">
+                  <Link href={startHref}>
+                    견적 시작하기
+                    <ArrowRightIcon data-icon="inline-end" />
+                  </Link>
                 </Button>
               </div>
             </div>
@@ -437,8 +441,11 @@ export function IntroApp() {
                 </p>
               </Reveal>
               <Reveal distance={30}>
-                <Button asChild radius="pill">
-                  <Link href={startHref}>지금 사양으로 견적 시작하기</Link>
+                <Button asChild radius="pill" variant="primary">
+                  <Link href={startHref}>
+                    지금 사양으로 견적 시작하기
+                    <ArrowRightIcon data-icon="inline-end" />
+                  </Link>
                 </Button>
               </Reveal>
             </RevealGroup>

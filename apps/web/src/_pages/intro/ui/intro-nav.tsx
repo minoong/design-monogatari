@@ -76,7 +76,7 @@ export function IntroNav({ total, startHref }: { total: number; startHref: strin
           <span className="text-muted-foreground hidden text-xs sm:inline">총 예상 금액</span>
           <AnimatedAmount value={total} prefix="₩" className="text-sm font-semibold" />
         </span>
-        <Button asChild size="small" radius="pill">
+        <Button asChild size="small" radius="pill" variant="primary">
           <Link href={startHref}>견적 시작</Link>
         </Button>
       </div>
