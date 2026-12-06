@@ -112,7 +112,8 @@ function subscribeReducedMotion(onChange: () => void) {
 
 /**
  * 히어로의 시작가. 줄이 올라온 뒤 ₩0에서 목표 금액까지 자릿수가 늘어나며 굴러 올라간다(`AnimatedAmount`, 견적 화면 금액과 같다).
- * 칸을 최종 폭으로 고정하지 않아 숫자 폭을 따라 알약이 가운데를 기준으로 넓어진다(고정하면 ₩0과 부터 사이에 빈칸이 생겼다).
+ * 칸을 최종 폭으로 고정하지 않고(고정하면 ₩0과 부터 사이에 빈칸이 생겼다), 감싼 칸이 숫자 폭을 0.6초에 걸쳐 따라가서
+ * 알약이 가운데를 기준으로 부드럽게 넓어진다.
  * 굴러가는 숫자는 장식이라 화면 읽기에서 숨기고, 실제 금액은 숨은 글자로 처음부터 준다(첫 HTML에도 있다). 감소 모션이면 바로 보인다.
  */
 function HeroPrice({ value }: { value: number }) {
@@ -146,18 +147,19 @@ function HeroPrice({ value }: { value: number }) {
     <span className="text-sm">
       <span className="sr-only">{formatWon(value)}</span>
       {/* 숫자 상자의 레이아웃 폭은 한 번에 최종 폭이 되므로(숫자만 안에서 구른다), 감싼 칸이 그 폭을 0.6초에 걸쳐 따라가게 해
-          알약과 버튼이 튀지 않고 부드럽게 넓어진다(한 프레임에 72px이 넓어지고 버튼이 36px 튀었다). */}
+          알약과 버튼이 튀지 않고 부드럽게 넓어진다(한 프레임에 72px이 넓어지고 버튼이 36px 튀었다). 좌우는 `clip-path`로만 자른다:
+          `overflow-hidden`이면 칸의 기준선이 맨 아래로 바뀌어 금액이 "부터"와 다른 높이에 놓였다. */}
       <span
         ref={box}
         aria-hidden
-        className="inline-block overflow-hidden align-bottom font-semibold whitespace-nowrap transition-[width] duration-600 ease-out motion-reduce:transition-none"
+        className="inline-block align-baseline font-semibold whitespace-nowrap transition-[width] duration-600 ease-out [clip-path:inset(-50%_0)] motion-reduce:transition-none"
       >
         <span ref={inner} className="inline-block">
           <AnimatedAmount
             value={reduced || rolled ? value : 0}
             animate={!reduced}
             prefix="₩"
-            // 칸을 최종 폭으로 잡지 않는다: ₩0부터 자릿수가 늘어나며 칸이 넓어지고, 알약도 가운데를 기준으로 함께 넓어진다(사용자 선택).
+            // 폭은 감싼 칸이 맡으므로 숫자 상자는 최종 폭을 미리 잡지 않는다.
             reserveWidth={false}
           />
         </span>

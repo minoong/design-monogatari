@@ -82,7 +82,7 @@ export function IntroNav({ total, startHref }: { total: number; startHref: strin
           radius="pill"
           variant="primary"
           sheen="enter"
-          // 히어로 버튼(1.6초, 시작가가 다 구른 뒤)이 먼저 훑고 0.2초 뒤에 따라 훑는다(같은 순간이면 시선이 둘로 갈렸다).
+          // 히어로 버튼(1.6초, 시작가가 멈출 즈음)이 먼저 훑고 0.2초 뒤에 따라 훑는다(같은 순간이면 시선이 둘로 갈렸다).
           className="[--sheen-delay:1.8s]"
         >
           <Link href={startHref}>견적 시작</Link>
