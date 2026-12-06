@@ -94,6 +94,10 @@
   --animate-button-loader-dot: button-loader-dot 0.9s ease-in-out infinite;
   /* `Button loader="halo"`: 빛 덩어리 셋이 서로 다른 주기로 아래 가장자리를 오간다. 나타나기는 `DURATION.fast`(0.18)를 손으로 옮긴 값이고,
      오가는 주기(1.2·1.6·2.2초)는 반복이라 `DURATION`에 없는 값을 일부러 쓴다(점 세 개 로딩의 0.9초와 같은 성격). */
+  /* `Button sheen="enter"`: 처음 나타날 때 흰빛 띠가 한 번 훑는다. 버튼 위를 고르게 지나가도록 ease-in-out 0.8초(ease-out-expo는 처음
+     0.25초에 거의 다 지나가 번쩍하고 끝났다). 시작은 `--sheen-delay`(기본 1.1초, 첫 화면 글자가 다 올라온 뒤). 끝난 뒤 값을 붙들지 않는다. */
+  --animate-button-sheen: button-sheen 0.8s cubic-bezier(0.45, 0, 0.35, 1) var(--sheen-delay, 1.1s)
+    1;
   --animate-button-halo-in: button-halo-in 0.18s var(--ease-out-expo) both;
   /* 스피너(판 포함): 글자가 한 글자씩 다 나온 뒤(`--halo-icon-delay`, 버튼이 문구 길이로 계산) 0.25초에 들어온다(원본에서 잰 길이). */
   --animate-button-halo-icon: button-halo-icon 0.25s ease-out var(--halo-icon-delay, 0.5s) both;
@@ -199,6 +203,18 @@
 
   100% {
     transform: scale(1);
+  }
+}
+
+/* 띠의 평소 자리는 Tailwind `-translate-x-full`(CSS `translate` 속성)이라 같은 속성을 움직인다. `transform`을 움직이면 둘이 더해져
+   -200% → 0%로 가서 빛이 버튼 가운데를 덮은 채 끝나고 툭 사라졌다. */
+@keyframes button-sheen {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 100% 0;
   }
 }
 

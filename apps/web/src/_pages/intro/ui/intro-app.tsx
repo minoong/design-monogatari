@@ -263,7 +263,7 @@ export function IntroApp() {
                   <span className="font-semibold tabular-nums">{formatWon(CATALOG.basePrice)}</span>
                   부터
                 </span>
-                <Button asChild radius="pill" variant="primary">
+                <Button asChild radius="pill" variant="primary" size="xlarge" sheen="enter">
                   <Link href={startHref}>
                     견적 시작하기
                     <ArrowRightIcon data-icon="inline-end" />
@@ -441,7 +441,7 @@ export function IntroApp() {
                 </p>
               </Reveal>
               <Reveal distance={30}>
-                <Button asChild radius="pill" variant="primary">
+                <Button asChild radius="pill" variant="primary" sheen="hover">
                   <Link href={startHref}>
                     지금 사양으로 견적 시작하기
                     <ArrowRightIcon data-icon="inline-end" />
