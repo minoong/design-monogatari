@@ -14,6 +14,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -110,9 +111,8 @@ function subscribeReducedMotion(onChange: () => void) {
 }
 
 /**
- * 히어로의 시작가. 줄이 올라온 뒤 ₩00,000,000에서 목표 금액까지 자리마다 굴러 올라간다(`AnimatedAmount`, 견적 화면 금액과 같다).
- * 시작 값을 최종 금액과 같은 자리 수로 보여(`minimumIntegerDigits`) 주행거리계처럼 각 자리가 제 숫자로 구른다.
- * 칸은 처음부터 최종 금액 폭으로 잡아 두어(보이지 않는 글자를 같은 칸에 겹침) 구르는 동안 알약과 버튼이 움직이지 않는다.
+ * 히어로의 시작가. 줄이 올라온 뒤 ₩0에서 목표 금액까지 자릿수가 늘어나며 굴러 올라간다(`AnimatedAmount`, 견적 화면 금액과 같다).
+ * 칸을 최종 폭으로 고정하지 않아 숫자 폭을 따라 알약이 가운데를 기준으로 넓어진다(고정하면 ₩0과 부터 사이에 빈칸이 생겼다).
  * 굴러가는 숫자는 장식이라 화면 읽기에서 숨기고, 실제 금액은 숨은 글자로 처음부터 준다(첫 HTML에도 있다). 감소 모션이면 바로 보인다.
  */
 function HeroPrice({ value }: { value: number }) {
@@ -122,6 +122,20 @@ function HeroPrice({ value }: { value: number }) {
     () => false,
   );
   const [rolled, setRolled] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  const inner = useRef<HTMLSpanElement>(null);
+
+  // 숫자 상자 폭이 바뀌면 칸의 폭을 새 값으로 적는다. 칸에는 폭 전환이 걸려 있어 이전 폭에서 이어진다.
+  useEffect(() => {
+    const outer = box.current;
+    const content = inner.current;
+    if (!outer || !content) return;
+    const observer = new ResizeObserver(() => {
+      outer.style.width = `${content.offsetWidth}px`;
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setRolled(true), HERO_PRICE_ROLL_MS);
@@ -131,21 +145,22 @@ function HeroPrice({ value }: { value: number }) {
   return (
     <span className="text-sm">
       <span className="sr-only">{formatWon(value)}</span>
-      <span aria-hidden className="inline-grid font-semibold tabular-nums">
-        <span className="invisible col-start-1 row-start-1">{formatWon(value)}</span>
-        <AnimatedAmount
-          className="col-start-1 row-start-1"
-          value={reduced || rolled ? value : 0}
-          animate={!reduced}
-          prefix="₩"
-          // 시작 값도 최종 금액과 같은 자리 수로 보인다(₩00,000,000). ₩0으로 시작하면 넓게 잡아 둔 칸에 빈자리가 생겼다.
-          format={{
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-            minimumIntegerDigits: String(Math.round(value)).length,
-          }}
-          reserveWidth={false}
-        />
+      {/* 숫자 상자의 레이아웃 폭은 한 번에 최종 폭이 되므로(숫자만 안에서 구른다), 감싼 칸이 그 폭을 0.6초에 걸쳐 따라가게 해
+          알약과 버튼이 튀지 않고 부드럽게 넓어진다(한 프레임에 72px이 넓어지고 버튼이 36px 튀었다). */}
+      <span
+        ref={box}
+        aria-hidden
+        className="inline-block overflow-hidden align-bottom font-semibold whitespace-nowrap transition-[width] duration-600 ease-out motion-reduce:transition-none"
+      >
+        <span ref={inner} className="inline-block">
+          <AnimatedAmount
+            value={reduced || rolled ? value : 0}
+            animate={!reduced}
+            prefix="₩"
+            // 칸을 최종 폭으로 잡지 않는다: ₩0부터 자릿수가 늘어나며 칸이 넓어지고, 알약도 가운데를 기준으로 함께 넓어진다(사용자 선택).
+            reserveWidth={false}
+          />
+        </span>
       </span>
       부터
     </span>
