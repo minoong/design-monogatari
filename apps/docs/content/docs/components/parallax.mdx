@@ -39,6 +39,8 @@ export function Hero() {
 
 버튼처럼 누르는 대상은 층에 넣지 마십시오. 누르려는 순간 움직입니다.
 
+`tilt`(°)를 주면 영역 자체가 커서 쪽으로 기웁니다(커서가 있는 쪽이 살짝 눌려 들어갑니다). 안에 컨트롤이 있는 카드라면 컨트롤도 함께 기우므로 4° 안쪽으로 두십시오.
+
 ## API 레퍼런스
 
 `Parallax`는 `<div>`의 모든 속성을 받습니다.
@@ -46,11 +48,12 @@ export function Hero() {
 <PropsTable
   file="packages/ui/src/parallax.tsx"
   name="ParallaxProps"
-  include={['asChild', 'disabled']}
-  defaults={{ asChild: 'false', disabled: 'false' }}
+  include={['asChild', 'disabled', 'tilt']}
+  defaults={{ asChild: 'false', disabled: 'false', tilt: '0' }}
   descriptions={{
     asChild: '자식 요소(예: section)로 렌더합니다.',
     disabled: '커서에 반응하지 않습니다. 층은 제자리에 있습니다.',
+    tilt: '영역 자체가 커서 쪽으로 기우는 최대 각도(°)입니다. 0이면 기울지 않습니다.',
   }}
 />
 

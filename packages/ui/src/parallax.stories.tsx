@@ -62,3 +62,38 @@ export const 기본: Story = {
     </Parallax>
   ),
 };
+
+export const 기울기: Story = {
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        story:
+          '`tilt={4}`를 준 카드입니다. 마우스를 올리면 카드가 커서 쪽으로 최대 4° 기울고, 미리보기 뒤의 점 바탕(깊이 16)이 따로 움직입니다. 안의 버튼은 층에 넣지 않아 카드와 함께 기울기만 합니다.',
+      },
+    },
+  },
+  render: () => (
+    <Parallax
+      tilt={4}
+      className="border-border bg-card text-foreground w-80 overflow-hidden rounded-xl border"
+    >
+      <div className="relative flex h-40 items-center justify-center overflow-clip">
+        <ParallaxLayer
+          depth={16}
+          aria-hidden
+          className="text-foreground/10 absolute -inset-2 bg-[radial-gradient(circle_closest-side,currentColor_55%,transparent_60%)] bg-size-[14px_14px]"
+        />
+        <Button className="relative" variant="primary" radius="pill" size="small">
+          견적 저장
+        </Button>
+      </div>
+      <div className="border-border border-t p-5">
+        <p className="m-0 text-base font-semibold">버튼</p>
+        <p className="text-muted-foreground mt-1.5 mb-0 text-sm">
+          카드가 커서 쪽으로 살짝 기웁니다.
+        </p>
+      </div>
+    </Parallax>
+  ),
+};

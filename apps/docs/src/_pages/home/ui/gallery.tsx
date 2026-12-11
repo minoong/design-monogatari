@@ -4,6 +4,7 @@ import { AnimatedAmount } from '@repo/ui/animated-amount';
 import { Badge } from '@repo/ui/badge';
 import { Button } from '@repo/ui/button';
 import { CopyButton } from '@repo/ui/copy-button';
+import { Parallax, ParallaxLayer } from '@repo/ui/parallax';
 import { Segmented, SegmentedItem } from '@repo/ui/segmented';
 import { SwitchField } from '@repo/ui/switch-field';
 import { TextRoll } from '@repo/ui/text-roll';
@@ -23,23 +24,34 @@ function GalleryCard({
   className?: string;
   children: ReactNode;
 }) {
+  // 마우스를 올리면 카드가 커서 쪽으로 살짝(최대 4°) 기울고 미리보기 뒤의 점 바탕이 ±8px 움직인다(사용자 요청).
+  // 눌러 보는 컴포넌트와 제목 링크는 층에 넣지 않는다.
   return (
-    <article
-      className={`border-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border ${className ?? ''}`}
-    >
-      <div className="flex min-h-40 flex-1 items-center justify-center p-6">{children}</div>
-      <div className="border-border min-h-32 border-t p-5">
-        <h3 className="m-0 text-base font-semibold">
-          <Link
-            className="hover:text-primary focus-visible:outline-primary rounded-sm no-underline outline-offset-4 focus-visible:outline-2"
-            href={href}
-          >
-            {title}
-          </Link>
-        </h3>
-        <p className="text-muted-foreground mt-1.5 mb-0 text-sm leading-6">{description}</p>
-      </div>
-    </article>
+    <Parallax asChild tilt={4}>
+      <article
+        className={`border-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border ${className ?? ''}`}
+      >
+        <div className="relative flex min-h-40 flex-1 items-center justify-center overflow-clip p-6">
+          <ParallaxLayer
+            depth={16}
+            aria-hidden
+            className="text-foreground/6 dark:text-foreground/10 pointer-events-none absolute -inset-2 bg-[radial-gradient(circle_closest-side,currentColor_55%,transparent_60%)] bg-size-[14px_14px]"
+          />
+          <div className="relative">{children}</div>
+        </div>
+        <div className="border-border min-h-32 border-t p-5">
+          <h3 className="m-0 text-base font-semibold">
+            <Link
+              className="hover:text-primary focus-visible:outline-primary rounded-sm no-underline outline-offset-4 focus-visible:outline-2"
+              href={href}
+            >
+              {title}
+            </Link>
+          </h3>
+          <p className="text-muted-foreground mt-1.5 mb-0 text-sm leading-6">{description}</p>
+        </div>
+      </article>
+    </Parallax>
   );
 }
 

@@ -6,6 +6,7 @@ import {
   type ComponentProps,
   type CSSProperties,
   type PointerEvent,
+  useCallback,
   useEffect,
   useRef,
 } from 'react';
@@ -18,6 +19,11 @@ export type ParallaxProps = ComponentProps<'div'> & {
   asChild?: boolean;
   /** 커서에 반응하지 않는다(층은 제자리). */
   disabled?: boolean;
+  /**
+   * 영역 자체가 커서 쪽으로 기우는 최대 각도(°). 커서가 있는 쪽이 살짝 눌려 들어간다(원근 900px). 0(기본)이면 기울지 않는다.
+   * 안에 누르는 컨트롤이 있는 카드에 쓰면 컨트롤도 함께 기우므로 4° 안쪽으로 둔다.
+   */
+  tilt?: number;
 };
 
 /**
@@ -28,10 +34,19 @@ export type ParallaxProps = ComponentProps<'div'> & {
  * 마우스(와 펜)가 영역 안에 있을 때만 반응하고, 나가면 같은 스프링으로 가운데로 돌아옵니다. 터치와 감소 모션에서는 움직이지 않습니다
  * (감소 모션은 층의 CSS로도 끄므로 보는 도중 설정을 바꿔도 바로 멈춘다).
  */
+/**
+ * `tilt`: 영역의 `--parallax-x/y`(-0.5–0.5)로 자기 자신을 기울인다(±`--parallax-tilt`도). 커서 쪽이 들어간다: 오른쪽이면 오른쪽 끝이
+ * 멀어지고(rotateY +), 아래면 아래 끝이 멀어진다(rotateX −). 감소 모션이면 CSS로도 끈다. `translate`·`scale`(스크롤 연출)과 더해진다.
+ */
+const TILT_CLASS =
+  'transform-[perspective(900px)_rotateX(calc(var(--parallax-y,0)*var(--parallax-tilt)*-2deg))_rotateY(calc(var(--parallax-x,0)*var(--parallax-tilt)*2deg))] motion-reduce:transform-none';
+
 export function Parallax({
   asChild = false,
   disabled = false,
+  tilt = 0,
   className,
+  style,
   ref: forwardedRef,
   onPointerMove,
   onPointerLeave,
@@ -63,6 +78,26 @@ export function Parallax({
     };
   }, [x, y]);
 
+  // 마지막 커서 위치. 영역 안에 있는 동안 스크롤하면 커서 아래가 바뀌므로 그 위치로 다시 겨눈다(마우스를 움직이지 않으면
+  // 기울기가 예전 각도로 남았다).
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const aim = useCallback(() => {
+    const node = ref.current;
+    const at = pointer.current;
+    if (!node || !at) return;
+    const rect = node.getBoundingClientRect();
+    targetX.set(Math.min(0.5, Math.max(-0.5, (at.x - rect.left) / rect.width - 0.5)));
+    targetY.set(Math.min(0.5, Math.max(-0.5, (at.y - rect.top) / rect.height - 0.5)));
+  }, [targetX, targetY]);
+  useEffect(() => {
+    if (off) return;
+    const onScroll = () => {
+      if (pointer.current) aim();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [off, aim]);
+
   // 꺼지면 가운데로 돌아간다.
   useEffect(() => {
     if (!off) return;
@@ -81,16 +116,17 @@ export function Parallax({
         if (typeof forwardedRef === 'function') forwardedRef(node);
         else if (forwardedRef) forwardedRef.current = node;
       }}
-      className={cn(className)}
+      className={cn(tilt ? TILT_CLASS : null, className)}
+      style={tilt ? ({ ...style, '--parallax-tilt': tilt } as CSSProperties) : style}
       onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
         onPointerMove?.(event);
         if (off || event.pointerType === 'touch') return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        targetX.set((event.clientX - rect.left) / rect.width - 0.5);
-        targetY.set((event.clientY - rect.top) / rect.height - 0.5);
+        pointer.current = { x: event.clientX, y: event.clientY };
+        aim();
       }}
       onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
         onPointerLeave?.(event);
+        pointer.current = null;
         targetX.set(0);
         targetY.set(0);
       }}

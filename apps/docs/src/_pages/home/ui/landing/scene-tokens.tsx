@@ -1,5 +1,6 @@
 import { Badge } from '@repo/ui/badge';
 import { Button } from '@repo/ui/button';
+import { ParallaxLayer } from '@repo/ui/parallax';
 import type { CSSProperties } from 'react';
 
 import { Stage } from './stage';
@@ -16,9 +17,11 @@ function TokenCard({ tone }: { tone: 'light' | 'dark' }) {
       <p className="text-muted-foreground m-0 mb-3 font-mono text-xs">
         {tone === 'light' ? 'html.light' : 'html.dark'}
       </p>
-      <div aria-label={`${tone === 'light' ? '라이트' : '다크'} 토큰으로 찍은 SUV`} role="img">
-        <SuvDither tone={tone} />
-      </div>
+      <ParallaxLayer asChild depth={16}>
+        <div aria-label={`${tone === 'light' ? '라이트' : '다크'} 토큰으로 찍은 SUV`} role="img">
+          <SuvDither tone={tone} />
+        </div>
+      </ParallaxLayer>
       <div className="mt-5 flex items-end justify-between gap-3">
         <div>
           <p className="text-muted-foreground m-0 text-sm">견적 합계</p>
