@@ -1,4 +1,5 @@
 import { DURATION } from '@repo/ui/motion';
+import { ParallaxLayer } from '@repo/ui/parallax';
 import type { CSSProperties } from 'react';
 
 import { Stage } from './stage';
@@ -20,15 +21,19 @@ export function SceneMotion() {
           className="lp-drive"
           style={{ '--lp-drive': '16%', '--lp-spin': '800deg' } as CSSProperties}
         >
-          <div className="mx-auto w-full max-w-xl" aria-label="달리는 가상의 SUV" role="img">
-            <SuvRolling />
-          </div>
+          <ParallaxLayer asChild depth={20}>
+            <div className="mx-auto w-full max-w-xl" aria-label="달리는 가상의 SUV" role="img">
+              <SuvRolling />
+            </div>
+          </ParallaxLayer>
         </div>
-        <div
-          aria-hidden
-          className="lp-road text-foreground/50 mt-1 h-2 w-full bg-[radial-gradient(circle_closest-side,currentColor_50%,transparent_60%)] bg-size-[16px_8px]"
-          style={{ '--lp-road': '-320px' } as CSSProperties}
-        />
+        <ParallaxLayer asChild depth={12}>
+          <div
+            aria-hidden
+            className="lp-road text-foreground/50 mt-1 h-2 w-full bg-[radial-gradient(circle_closest-side,currentColor_50%,transparent_60%)] bg-size-[16px_8px]"
+            style={{ '--lp-road': '-320px' } as CSSProperties}
+          />
+        </ParallaxLayer>
       </div>
       <dl
         className="lp-float border-border m-0 grid gap-x-8 gap-y-2 border-t p-4 font-mono text-xs md:grid-cols-2 md:p-8"

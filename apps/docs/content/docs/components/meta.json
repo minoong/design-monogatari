@@ -36,6 +36,7 @@
     "morph",
     "tooltip",
     "list",
-    "floating-nav"
+    "floating-nav",
+    "parallax"
   ]
 }

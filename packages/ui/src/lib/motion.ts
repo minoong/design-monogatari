@@ -33,6 +33,8 @@ export const SPRING = {
   sheet: { type: 'spring', stiffness: 420, damping: 38 },
   /** 겹쳐 쌓인 카드가 펼쳐지고 접힐 때. 빠르게 붙고 넘치지 않고 멈춘다(감쇠비 약 0.98, 0.3초 안팎) */
   fan: { type: 'spring', stiffness: 420, damping: 40 },
+  /** 커서를 따라가는 층(`Parallax`). 넘치지 않고 천천히 따라온다(약 0.2초에 63%, 0.45초에 95%) */
+  follow: { type: 'spring', stiffness: 120, damping: 22 },
   /** 선택 확정 같은 작은 강조. 화면당 하나 이내로 쓴다 */
   bouncy: { type: 'spring', stiffness: 380, damping: 18 },
 } satisfies Record<string, Transition>;

@@ -943,6 +943,25 @@
           "target": "@ui/floating-nav.tsx"
         }
       ]
+    },
+    {
+      "name": "parallax",
+      "type": "registry:ui",
+      "title": "Parallax",
+      "description": "Pointer parallax area: layers follow the cursor by their own depth through CSS variables driven by one spring; off for touch and reduced motion.",
+      "dependencies": ["@radix-ui/react-slot", "clsx", "motion", "tailwind-merge"],
+      "registryDependencies": [
+        "minoong/design-monogatari/cn",
+        "minoong/design-monogatari/theme",
+        "minoong/design-monogatari/motion"
+      ],
+      "files": [
+        {
+          "path": "registry/design-monogatari/parallax.tsx",
+          "type": "registry:ui",
+          "target": "@ui/parallax.tsx"
+        }
+      ]
     }
   ]
 }

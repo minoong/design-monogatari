@@ -1,6 +1,7 @@
 'use client';
 
 import { ColorSwatchGroup } from '@repo/ui/color-swatch-group';
+import { ParallaxLayer } from '@repo/ui/parallax';
 import { type CSSProperties, useState } from 'react';
 
 import { ESTIMATE_COLORS } from '../estimate-colors';
@@ -42,9 +43,11 @@ export function ScenePaint() {
           data-lp-stage
           style={{ '--lp-float': '-18px' } as CSSProperties}
         >
-          <div aria-label={`${item.label} 도장의 가상 SUV 옆모습`} role="img">
-            <SuvWebgl paint={item.color} />
-          </div>
+          <ParallaxLayer asChild depth={20}>
+            <div aria-label={`${item.label} 도장의 가상 SUV 옆모습`} role="img">
+              <SuvWebgl paint={item.color} />
+            </div>
+          </ParallaxLayer>
           <p aria-live="polite" className="text-muted-foreground m-0 text-center font-mono text-xs">
             {item.label} · {item.group} · {item.price}
           </p>

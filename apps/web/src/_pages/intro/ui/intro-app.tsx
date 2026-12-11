@@ -4,6 +4,7 @@ import { AnimatedAmount } from '@repo/ui/animated-amount';
 import { Button } from '@repo/ui/button';
 import { cn } from '@repo/ui/cn';
 import { ArrowRightIcon } from '@repo/ui/icons/arrow-right';
+import { Parallax, ParallaxLayer, parallaxLayerClass } from '@repo/ui/parallax';
 import { Reveal, RevealGroup } from '@repo/ui/reveal';
 import { ScrollImageSequence } from '@repo/ui/scroll-image-sequence';
 import { vehicleById } from '@repo/vehicle-3d/vehicles';
@@ -247,63 +248,76 @@ export function IntroApp() {
 
       <main>
         {/* 1. 히어로: 차가 멀리 정면에서 앞 3/4로 다가오는 장면이 한 번 재생된다(Apple의 히어로 영상). */}
-        <section aria-labelledby="intro-title" className="relative">
-          {/* 차 뒤의 도형 물결. 프레임은 바탕이 투명해서 시퀀스의 바탕만 비우면 그 뒤로 보인다. 제목이 위에 놓여 옅게 둔다. */}
-          <ShapeWaves className="absolute inset-0 dark:[--waves-opacity:0.3]" />
-          <ScrollImageSequence
-            className="bg-transparent"
-            mode="play"
-            playSeconds={2.6}
-            alt="흰색 X5가 어둠 속에서 다가옵니다."
-            frames={sequenceFrames('reveal', 'lg')}
-            smallFrames={sequenceFrames('reveal', 'sm')}
-            restingProgress={1}
-            portraitZoom={1.5}
-            focusY={0.64}
-            overlay="none"
-          >
-            <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-4 px-6 pt-24 text-center break-keep sm:pt-24">
-              <p
-                className="intro-rise text-muted-foreground m-0 text-lg font-semibold sm:text-2xl"
-                style={rise(0)}
+        {/* 마우스 위치에 따라 층이 다른 거리로 커서를 따른다(사용자 요청, Aceternity Parallax Hero를 잰 값): 도형 물결 ±6px,
+            차 ±20px, 제목 ±8px. 가격·버튼 알약은 누르는 대상이라 고정. 터치·감소 모션에서는 움직이지 않는다. */}
+        <Parallax asChild>
+          <section aria-labelledby="intro-title" className="relative">
+            {/* 차 뒤의 도형 물결. 프레임은 바탕이 투명해서 시퀀스의 바탕만 비우면 그 뒤로 보인다. 제목이 위에 놓여 옅게 둔다. */}
+            <ShapeWaves
+              className={cn(
+                'absolute inset-0 [--parallax-depth:12] dark:[--waves-opacity:0.3]',
+                parallaxLayerClass,
+              )}
+            />
+            <ScrollImageSequence
+              className="bg-transparent"
+              mode="play"
+              playSeconds={2.6}
+              alt="흰색 X5가 어둠 속에서 다가옵니다."
+              frames={sequenceFrames('reveal', 'lg')}
+              smallFrames={sequenceFrames('reveal', 'sm')}
+              restingProgress={1}
+              portraitZoom={1.5}
+              focusY={0.64}
+              overlay="none"
+              canvasClassName={cn('[--parallax-depth:40]', parallaxLayerClass)}
+            >
+              <ParallaxLayer
+                depth={16}
+                className="absolute inset-x-0 top-0 flex flex-col items-center gap-4 px-6 pt-24 text-center break-keep sm:pt-24"
               >
-                X5 견적
-              </p>
-              <h1
-                id="intro-title"
-                className="intro-rise m-0 text-5xl leading-none font-semibold tracking-tight sm:text-7xl 2xl:text-8xl"
-                style={rise(1)}
-              >
-                고르는 대로
-                <br />
-                계산됩니다.
-              </h1>
-            </div>
-            {/* 가격과 시작 단추(Apple 히어로의 구입 알약). 히어로 안에서만 아래에 놓인다. */}
-            <div className="absolute inset-x-0 bottom-8 flex justify-center px-5">
-              <div
-                className="intro-rise border-border bg-background/70 flex items-center gap-4 rounded-full border py-2 pr-2 pl-5 backdrop-blur-xl"
-                style={rise(2)}
-              >
-                <HeroPrice value={CATALOG.basePrice} />
-                <Button
-                  asChild
-                  radius="pill"
-                  variant="primary"
-                  size="xlarge"
-                  sheen="enter"
-                  // 시작가가 굴러 올라가 멈출 즈음 빛이 훑는다(금액과 빛이 한꺼번에 움직이지 않게).
-                  className="[--sheen-delay:1.6s]"
+                <p
+                  className="intro-rise text-muted-foreground m-0 text-lg font-semibold sm:text-2xl"
+                  style={rise(0)}
                 >
-                  <Link href={startHref}>
-                    견적 시작하기
-                    <ArrowRightIcon data-icon="inline-end" />
-                  </Link>
-                </Button>
+                  X5 견적
+                </p>
+                <h1
+                  id="intro-title"
+                  className="intro-rise m-0 text-5xl leading-none font-semibold tracking-tight sm:text-7xl 2xl:text-8xl"
+                  style={rise(1)}
+                >
+                  고르는 대로
+                  <br />
+                  계산됩니다.
+                </h1>
+              </ParallaxLayer>
+              {/* 가격과 시작 단추(Apple 히어로의 구입 알약). 히어로 안에서만 아래에 놓인다. */}
+              <div className="absolute inset-x-0 bottom-8 flex justify-center px-5">
+                <div
+                  className="intro-rise border-border bg-background/70 flex items-center gap-4 rounded-full border py-2 pr-2 pl-5 backdrop-blur-xl"
+                  style={rise(2)}
+                >
+                  <HeroPrice value={CATALOG.basePrice} />
+                  <Button
+                    asChild
+                    radius="pill"
+                    variant="primary"
+                    size="xlarge"
+                    sheen="enter"
+                    // 시작가가 굴러 올라가 멈출 즈음 빛이 훑는다(금액과 빛이 한꺼번에 움직이지 않게).
+                    className="[--sheen-delay:1.6s]"
+                  >
+                    <Link href={startHref}>
+                      견적 시작하기
+                      <ArrowRightIcon data-icon="inline-end" />
+                    </Link>
+                  </Button>
+                </div>
               </div>
-            </div>
-          </ScrollImageSequence>
-        </section>
+            </ScrollImageSequence>
+          </section>
+        </Parallax>
 
         {/* 2. 문장 */}
         <section className="px-6 py-36 sm:py-48">

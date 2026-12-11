@@ -1,3 +1,4 @@
+import { Parallax } from '@repo/ui/parallax';
 import type { ReactNode } from 'react';
 
 /**
@@ -24,28 +25,32 @@ export function Stage({
    */
   grow?: boolean;
 }) {
+  // 마우스를 올리면 창이 커서 쪽으로 살짝(최대 4°) 기울고, 안의 점 장면(`ParallaxLayer`)이 깊이에 따라 움직인다(사용자 요청).
+  // 누르는 컨트롤은 층에 넣지 않는다. `lp-grow`의 `scale`과는 다른 속성이라 더해진다.
   return (
-    <figure
-      aria-label={caption}
-      className={`${grow ? 'lp-grow' : ''} border-border bg-card relative m-0 overflow-clip rounded-xl border ${className}`}
-    >
-      <figcaption
-        aria-hidden
-        className="border-border text-muted-foreground flex items-center gap-2 border-b bg-[radial-gradient(circle_closest-side,currentColor_45%,transparent_55%)] bg-size-[8px_8px] bg-position-[0_0] px-4 py-2 font-mono text-xs"
+    <Parallax asChild tilt={4}>
+      <figure
+        aria-label={caption}
+        className={`${grow ? 'lp-grow' : ''} border-border bg-card relative m-0 overflow-clip rounded-xl border ${className}`}
       >
-        <span className="bg-primary size-2 shrink-0 rounded-full" />
-        <span className="bg-card px-1.5">{file}</span>
-      </figcaption>
-      {children}
-      {['top-10 left-1.5', 'top-10 right-1.5', 'bottom-1.5 left-1.5', 'right-1.5 bottom-1.5'].map(
-        (place) => (
-          <span
-            key={place}
-            aria-hidden
-            className={`border-foreground/30 pointer-events-none absolute size-1.5 rounded-full border ${place}`}
-          />
-        ),
-      )}
-    </figure>
+        <figcaption
+          aria-hidden
+          className="border-border text-muted-foreground flex items-center gap-2 border-b bg-[radial-gradient(circle_closest-side,currentColor_45%,transparent_55%)] bg-size-[8px_8px] bg-position-[0_0] px-4 py-2 font-mono text-xs"
+        >
+          <span className="bg-primary size-2 shrink-0 rounded-full" />
+          <span className="bg-card px-1.5">{file}</span>
+        </figcaption>
+        {children}
+        {['top-10 left-1.5', 'top-10 right-1.5', 'bottom-1.5 left-1.5', 'right-1.5 bottom-1.5'].map(
+          (place) => (
+            <span
+              key={place}
+              aria-hidden
+              className={`border-foreground/30 pointer-events-none absolute size-1.5 rounded-full border ${place}`}
+            />
+          ),
+        )}
+      </figure>
+    </Parallax>
   );
 }

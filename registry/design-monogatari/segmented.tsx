@@ -74,14 +74,17 @@ function targetOf(
   item: HTMLElement,
   indicator: SegmentedIndicator,
 ): { x: number; y: number; w: number; h: number } {
-  const box = group.getBoundingClientRect();
-  const at = item.getBoundingClientRect();
-  // `getBoundingClientRect`는 소수까지 주므로 `offsetLeft`처럼 정수로 반올림돼 어긋나지 않는다. 절대 위치의 기준은 그룹의 안쪽 상자(테두리 안)다.
-  const x = at.left - box.left - group.clientLeft;
-  const y = at.top - box.top - group.clientTop;
+  // 레이아웃 값(`offset*`)으로 잰다. 화면 좌표(`getBoundingClientRect`)는 조상의 변형(기울어진 카드, 스크롤로 커지는 장면)까지
+  // 담아서, 기운 카드 안에서 고르면 표시가 1.6px 어긋난 채 남았다. 그룹이 `relative`라 `offsetParent`이고, `offsetLeft`는 절대 위치의
+  // 기준과 같은 그룹의 안쪽 상자(테두리 안)에서 잰다. 정수로 반올림되므로 오차는 0.5px 안쪽이다.
+  void group;
+  const x = item.offsetLeft;
+  const y = item.offsetTop;
+  const w = item.offsetWidth;
+  const h = item.offsetHeight;
   // 막대는 항목 아래 가장자리에 걸친 2px 선이다(아래 -1px).
-  if (indicator === 'underline') return { x, y: y + at.height - 1, w: at.width, h: 2 };
-  return { x, y, w: at.width, h: at.height };
+  if (indicator === 'underline') return { x, y: y + h - 1, w, h: 2 };
+  return { x, y, w, h };
 }
 
 /**
